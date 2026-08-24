@@ -15,3 +15,6 @@ labs/git-sandbox/workspace/
 .env
 .env.*
 !.env.example
+
+# Local Netlify folder
+.netlify
