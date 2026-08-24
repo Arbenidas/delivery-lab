@@ -6,12 +6,16 @@
   "slug": "cdi-y-configuracion",
   "title": "CDI y configuración",
   "summary": "Quarkus 3.33.3.1 LTS: cdi y configuración.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "Q01"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "Q02-L01",
+    "Q02-L02",
+    "Q02-L03"
+  ],
   "competencies": [
     "Quarkus",
     "API REST"

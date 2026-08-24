@@ -4,8 +4,19 @@ import { fileURLToPath } from 'node:url';
 import { modules } from './curriculum-data.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const projectRoot = path.resolve(root, '..');
 const errors = [];
 const ids = new Set();
+const lessonIds = new Set();
+const officialHosts = new Set([
+  'git-scm.com',
+  'yaml.org',
+  'docs.github.com',
+  'docs.oracle.com',
+  'quarkus.io',
+  'docs.docker.com',
+  'cloud.google.com',
+]);
 for (const module of modules) {
   if (ids.has(module.id)) errors.push(`ID duplicado: ${module.id}`);
   ids.add(module.id);
@@ -17,8 +28,38 @@ for (const module of modules) {
       errors.push(`${module.id}: debe publicar exactamente 3 lecciones.`);
     if (module.status === 'roadmap' && data.lessonIds.length !== 0)
       errors.push(`${module.id}: un módulo roadmap no debe enlazar lecciones incompletas.`);
-    for (const lessonId of data.lessonIds)
-      await access(path.join(root, 'src/content/lessons', `${lessonId}.md`));
+    for (const lessonId of data.lessonIds) {
+      if (lessonIds.has(lessonId)) errors.push(`ID de lección duplicado: ${lessonId}`);
+      lessonIds.add(lessonId);
+      const lessonPath = path.join(root, 'src/content/lessons', `${lessonId}.md`);
+      await access(lessonPath);
+      const source = await readFile(lessonPath, 'utf8');
+      const match = source.match(/^---\n([\s\S]*?)\n---/);
+      if (!match) {
+        errors.push(`${lessonId}: frontmatter ausente.`);
+        continue;
+      }
+      const lesson = JSON.parse(match[1]);
+      if (lesson.activities.length !== 3)
+        errors.push(`${lessonId}: debe tener exactamente 3 actividades PENSAR.`);
+      if (lesson.reviewPrompts.length !== 4)
+        errors.push(`${lessonId}: debe tener exactamente 4 preguntas de repaso.`);
+      if (lesson.activities.some((activity) => activity.hints.length > 3))
+        errors.push(`${lessonId}: una actividad supera 3 pistas.`);
+      for (const ref of lesson.officialRefs) {
+        const url = new URL(ref.url);
+        if (url.protocol !== 'https:' || !officialHosts.has(url.hostname))
+          errors.push(`${lessonId}: ${ref.url} no es una fuente oficial admitida.`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(ref.lastVerified))
+          errors.push(`${lessonId}: lastVerified inválido.`);
+      }
+      if (lesson.lab) {
+        await access(path.join(projectRoot, lesson.lab.workspace));
+        await access(path.join(projectRoot, lesson.lab.workspace, lesson.lab.targetFile));
+        if (!lesson.lab.runFrom.endsWith('git-sandbox/workspace'))
+          await access(path.join(projectRoot, lesson.lab.runFrom));
+      }
+    }
   } catch (cause) {
     errors.push(`${module.id}: ${cause instanceof Error ? cause.message : 'archivo inválido'}`);
   }
@@ -61,4 +102,6 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log(`Contenido válido: ${modules.length} módulos, 39 lecciones, 4 entregas, 0 errores.`);
+console.log(
+  `Contenido válido: ${modules.length} módulos, ${lessonIds.size} lecciones, 4 entregas, 0 errores.`,
+);

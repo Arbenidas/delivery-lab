@@ -18,7 +18,7 @@ test('guarda respuestas, notas y finalización después de recargar', async ({ p
   await page.getByRole('button', { name: 'Confirmado por mí' }).click();
   await expect(page.locator('[data-state]')).toHaveText('Completada');
   await page.goto('/progreso/');
-  await expect(page.locator('[data-count]')).toHaveText('1 / 39');
+  await expect(page.locator('[data-count]')).toHaveText('1 / 165');
 });
 
 test('sincroniza una finalización entre pestañas', async ({ context }) => {
@@ -28,7 +28,7 @@ test('sincroniza una finalización entre pestañas', async ({ context }) => {
   await study.goto('/lecciones/configurar-git-y-pedir-ayuda-modelo/');
   await study.getByRole('button', { name: 'Confirmado por mí' }).click();
   await expect(study.locator('[data-state]')).toHaveText('Completada');
-  await expect(summary.locator('[data-count]')).toHaveText('1 / 39');
+  await expect(summary.locator('[data-count]')).toHaveText('1 / 165');
 });
 
 test('exporta, borra e importa un respaldo validado', async ({ page }) => {

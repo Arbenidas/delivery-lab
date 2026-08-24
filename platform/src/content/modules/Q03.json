@@ -6,12 +6,16 @@
   "slug": "recursos-dto-y-validacion",
   "title": "Recursos, DTO y validación",
   "summary": "Quarkus 3.33.3.1 LTS: recursos, dto y validación.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "Q02"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "Q03-L01",
+    "Q03-L02",
+    "Q03-L03"
+  ],
   "competencies": [
     "Quarkus",
     "API REST"

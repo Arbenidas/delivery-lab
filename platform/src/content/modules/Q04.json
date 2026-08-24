@@ -6,12 +6,16 @@
   "slug": "errores-perfiles-health-y-pruebas",
   "title": "Errores, perfiles, health y pruebas",
   "summary": "Quarkus 3.33.3.1 LTS: errores, perfiles, health y pruebas.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "Q03"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "Q04-L01",
+    "Q04-L02",
+    "Q04-L03"
+  ],
   "competencies": [
     "Quarkus",
     "API REST"

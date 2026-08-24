@@ -6,12 +6,16 @@
   "slug": "imagenes-contenedores-y-registros",
   "title": "Imágenes, contenedores y registros",
   "summary": "Construcción reproducible: imágenes, contenedores y registros.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "Q05"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "D00-L01",
+    "D00-L02",
+    "D00-L03"
+  ],
   "competencies": [
     "Docker",
     "supply chain"

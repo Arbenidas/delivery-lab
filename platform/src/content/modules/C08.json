@@ -6,12 +6,16 @@
   "slug": "despliegue-continuo",
   "title": "Despliegue continuo",
   "summary": "Cloud Run: despliegue continuo.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C07"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C08-L01",
+    "C08-L02",
+    "C08-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

@@ -6,12 +6,16 @@
   "slug": "reutilizacion-y-acciones",
   "title": "Reutilización y acciones",
   "summary": "GitHub Actions: reutilización y acciones.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A04"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A05-L01",
+    "A05-L02",
+    "A05-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

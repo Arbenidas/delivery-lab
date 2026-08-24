@@ -6,12 +6,16 @@
   "slug": "multi-stage-y-usuario-no-root",
   "title": "Multi-stage y usuario no root",
   "summary": "Construcción reproducible: multi-stage y usuario no root.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "D01"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "D02-L01",
+    "D02-L02",
+    "D02-L03"
+  ],
   "competencies": [
     "Docker",
     "supply chain"

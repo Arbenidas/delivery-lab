@@ -23,6 +23,16 @@ jobs:
         working-directory: platform
       - run: npm run build
         working-directory: platform
+      - run: npm ci
+        working-directory: labs/git-sandbox
+      - run: npm run inspect -- fixtures/workflow-basic.yml
+        working-directory: labs/git-sandbox
+      - run: npm run inspect -- fixtures/workflow-anchors.yml
+        working-directory: labs/git-sandbox
+      - run: ./scripts/reset.sh
+        working-directory: labs/git-sandbox
+      - run: git -C workspace fetch --prune
+        working-directory: labs/git-sandbox
   api:
     runs-on: ubuntu-24.04
     defaults:

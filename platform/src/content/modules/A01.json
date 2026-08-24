@@ -6,12 +6,16 @@
   "slug": "shells-contextos-y-expresiones",
   "title": "Shells, contextos y expresiones",
   "summary": "GitHub Actions: shells, contextos y expresiones.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A00"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A01-L01",
+    "A01-L02",
+    "A01-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

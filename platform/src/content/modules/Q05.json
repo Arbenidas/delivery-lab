@@ -6,12 +6,16 @@
   "slug": "stateless-y-metadata-de-build",
   "title": "Stateless y metadata de build",
   "summary": "Quarkus 3.33.3.1 LTS: stateless y metadata de build.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "Q04"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "Q05-L01",
+    "Q05-L02",
+    "Q05-L03"
+  ],
   "competencies": [
     "Quarkus",
     "API REST"

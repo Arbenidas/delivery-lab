@@ -52,6 +52,13 @@ git -C "$workspace" add service.js
 commit_at "2026-01-01T00:04:00Z" "refactor: simplify health calculation"
 git -C "$workspace" switch main --quiet
 
+# A bare repository nested under .git acts as a deterministic local origin.
+# It is removed together with workspace, so no external repository is touched.
+git -C "$workspace" init --bare .git/origin.git --quiet
+git -C "$workspace" remote add origin .git/origin.git
+git -C "$workspace" push --quiet origin main feature/timeout bug/calculation
+git -C "$workspace" push --quiet origin v0.1.0
+
 echo "Sandbox listo. Ramas:"
 git -C "$workspace" branch --list
 echo "Siguiente paso: cd '$workspace' && ../scripts/status.sh"

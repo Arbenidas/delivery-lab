@@ -6,12 +6,16 @@
   "slug": "permisos-pinning-y-attestations",
   "title": "Permisos, pinning y attestations",
   "summary": "GitHub Actions: permisos, pinning y attestations.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A06"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A07-L01",
+    "A07-L02",
+    "A07-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

@@ -6,12 +6,16 @@
   "slug": "dag-matrices-y-concurrencia",
   "title": "DAG, matrices y concurrencia",
   "summary": "GitHub Actions: dag, matrices y concurrencia.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A02"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A03-L01",
+    "A03-L02",
+    "A03-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

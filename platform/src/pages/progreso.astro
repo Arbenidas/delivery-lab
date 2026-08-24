@@ -1,7 +1,9 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgressSummary from '../components/ProgressSummary.astro';
 import ReviewQueue from '../components/ReviewQueue.astro';
+const total = (await getCollection('lessons')).length;
 ---
 
 <BaseLayout
@@ -11,7 +13,7 @@ import ReviewQueue from '../components/ReviewQueue.astro';
     <h1>Tu evidencia, no un porcentaje inventado.</h1><p>
       El estado se deriva de intentos, finalización y cuatro recuperaciones espaciadas.
     </p>
-  </header><div class="dashboard"><ProgressSummary /><ReviewQueue /></div></BaseLayout
+  </header><div class="dashboard"><ProgressSummary total={total} /><ReviewQueue /></div></BaseLayout
 >
 <style>
   .page-head {

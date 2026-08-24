@@ -6,12 +6,16 @@
   "slug": "contrato-de-contenedores",
   "title": "Contrato de contenedores",
   "summary": "Cloud Run: contrato de contenedores.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C03"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C04-L01",
+    "C04-L02",
+    "C04-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

@@ -6,12 +6,16 @@
   "slug": "http-rest-y-json",
   "title": "HTTP, REST y JSON",
   "summary": "Quarkus 3.33.3.1 LTS: http, rest y json.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J09"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "Q00-L01",
+    "Q00-L02",
+    "Q00-L03"
+  ],
   "competencies": [
     "Quarkus",
     "API REST"

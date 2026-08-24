@@ -6,12 +6,16 @@
   "slug": "concurrencia",
   "title": "Concurrencia",
   "summary": "Tareas, virtual threads y límites compartidos.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J07"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J08-L01",
+    "J08-L02",
+    "J08-L03"
+  ],
   "competencies": [
     "concurrencia",
     "virtual threads"

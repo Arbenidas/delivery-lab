@@ -6,12 +6,16 @@
   "slug": "artifact-registry",
   "title": "Artifact Registry",
   "summary": "Cloud Run: artifact registry.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C02"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C03-L01",
+    "C03-L02",
+    "C03-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

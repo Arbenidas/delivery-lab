@@ -2,9 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgressSummary from '../components/ProgressSummary.astro';
-const first = (await getCollection('lessons')).sort((a, b) =>
-  a.data.id.localeCompare(b.data.id),
-)[0];
+const lessons = await getCollection('lessons');
+const first = lessons.find((lesson) => lesson.data.id === 'O00-L01');
 ---
 
 <BaseLayout
@@ -25,7 +24,7 @@ const first = (await getCollection('lessons')).sort((a, b) =>
         class="button button--accent"
         href={first ? `/lecciones/${first.data.slug}/` : '/ruta/'}>Comenzar lección</a
       ><a href="/inicio/">Necesito preparar el laboratorio</a>
-    </article><ProgressSummary />
+    </article><ProgressSummary total={lessons.length} />
   </div></BaseLayout
 >
 <style>

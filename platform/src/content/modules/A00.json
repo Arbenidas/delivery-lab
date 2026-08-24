@@ -6,12 +6,16 @@
   "slug": "eventos-workflows-runners-y-steps",
   "title": "Eventos, workflows, runners y steps",
   "summary": "GitHub Actions: eventos, workflows, runners y steps.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "D03"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A00-L01",
+    "A00-L02",
+    "A00-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

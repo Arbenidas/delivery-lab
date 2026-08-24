@@ -6,12 +6,16 @@
   "slug": "dockerfile-contexto-capas-y-cache",
   "title": "Dockerfile, contexto, capas y caché",
   "summary": "Construcción reproducible: dockerfile, contexto, capas y caché.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "D00"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "D01-L01",
+    "D01-L02",
+    "D01-L03"
+  ],
   "competencies": [
     "Docker",
     "supply chain"

@@ -6,12 +6,16 @@
   "slug": "modelado-moderno",
   "title": "Modelado moderno",
   "summary": "Records, enums, interfaces y composición.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J03"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J04-L01",
+    "J04-L02",
+    "J04-L03"
+  ],
   "competencies": [
     "records",
     "composición"

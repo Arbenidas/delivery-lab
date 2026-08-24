@@ -6,12 +6,16 @@
   "slug": "colecciones-y-genericos",
   "title": "Colecciones y genéricos",
   "summary": "Modelar grupos sin perder seguridad de tipos.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J04"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J05-L01",
+    "J05-L02",
+    "J05-L03"
+  ],
   "competencies": [
     "colecciones",
     "genéricos"

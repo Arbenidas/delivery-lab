@@ -6,12 +6,16 @@
   "slug": "revisiones-escalado-y-concurrencia",
   "title": "Revisiones, escalado y concurrencia",
   "summary": "Cloud Run: revisiones, escalado y concurrencia.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C04"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C05-L01",
+    "C05-L02",
+    "C05-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

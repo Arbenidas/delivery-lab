@@ -25,9 +25,28 @@ node --version
 java --version
 docker --version</code></pre>
       <p>
-        Para la Entrega 1 solo Git es obligatorio. Node 24 LTS se usa para inspeccionar YAML. Java
-        21 y Docker serán necesarios en entregas posteriores.
+        Git permite comenzar. Node 24 LTS se usa para inspeccionar YAML, Java 21 para la API y
+        Docker para construir la imagen. No necesitas instalar todo el primer día: cada entrega
+        indica cuándo incorporar la siguiente herramienta.
       </p>
+      <ul>
+        <li>
+          Entrega 1: <a href="https://git-scm.com/downloads">Git</a>, Node 24 LTS y una terminal.
+        </li>
+        <li>
+          Entrega 2: <a href="https://adoptium.net/temurin/releases/?version=21">JDK 21</a>. El
+          starter incluye Maven Wrapper; no instales Maven global.
+        </li>
+        <li>
+          Entrega 3: <a href="https://docs.docker.com/get-started/get-docker/">Docker</a>,
+          <a href="https://cli.github.com/">GitHub CLI</a> y
+          <a href="https://github.com/rhysd/actionlint/blob/main/docs/install.md">actionlint</a>.
+        </li>
+        <li>
+          Entrega 4: <a href="https://cloud.google.com/sdk/docs/install">Google Cloud CLI</a>. Los
+          recursos con costo solo se crean cuando la lección lo advierte.
+        </li>
+      </ul>
     </section>
 
     <section>
@@ -45,6 +64,7 @@ docker --version</code></pre>
       <h2>3. Descomprime y entra</h2>
       <pre><code>unzip delivery-lab-starter.zip
 cd delivery-lab-starter/labs/git-sandbox
+npm ci
 ./scripts/reset.sh
 cd workspace
 ../scripts/status.sh</code></pre>
@@ -62,6 +82,18 @@ cd workspace
         pegues tokens, claves o secretos en las notas.
       </p>
       <a class="button button--quiet" href="/ruta/operar-con-seguridad/">Abrir O00</a>
+    </section>
+
+    <section>
+      <h2>5. Aprende a reconocer marcadores</h2>
+      <p>
+        Comandos posteriores usan nombres como <code>OWNER</code>, <code>REPO</code>,
+        <code>PROJECT_ID</code> o <code>REVISION</code>. Son espacios que debes reemplazar con tus
+        propios datos; nunca los copies literalmente. La plataforma los vuelve a señalar antes de
+        cada laboratorio.
+      </p>
+      <pre><code>gh api repos/OWNER/REPO/rulesets
+gcloud projects get-iam-policy PROJECT_ID</code></pre>
     </section>
   </article>
 </BaseLayout>

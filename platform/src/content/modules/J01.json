@@ -6,12 +6,16 @@
   "slug": "tipos-y-control",
   "title": "Tipos y control",
   "summary": "Tipos primitivos, referencias y flujo de control.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J00"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J01-L01",
+    "J01-L02",
+    "J01-L03"
+  ],
   "competencies": [
     "tipos Java",
     "control"

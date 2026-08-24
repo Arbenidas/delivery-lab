@@ -6,12 +6,16 @@
   "slug": "ci-de-quarkus",
   "title": "CI de Quarkus",
   "summary": "GitHub Actions: ci de quarkus.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A08"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A09-L01",
+    "A09-L02",
+    "A09-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

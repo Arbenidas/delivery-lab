@@ -6,12 +6,16 @@
   "slug": "clases-y-encapsulacion",
   "title": "Clases y encapsulación",
   "summary": "Estado, constructores y límites de una clase.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J02"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J03-L01",
+    "J03-L02",
+    "J03-L03"
+  ],
   "competencies": [
     "clases",
     "encapsulación"

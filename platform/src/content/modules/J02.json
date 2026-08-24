@@ -6,12 +6,16 @@
   "slug": "metodos",
   "title": "Métodos",
   "summary": "Firmas, parámetros, retorno y sobrecarga.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J01"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J02-L01",
+    "J02-L02",
+    "J02-L03"
+  ],
   "competencies": [
     "métodos",
     "contratos"

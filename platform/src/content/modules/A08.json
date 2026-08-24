@@ -6,12 +6,16 @@
   "slug": "runners-y-gobierno",
   "title": "Runners y gobierno",
   "summary": "GitHub Actions: runners y gobierno.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A07"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A08-L01",
+    "A08-L02",
+    "A08-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

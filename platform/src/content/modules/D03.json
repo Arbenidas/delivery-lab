@@ -6,12 +6,16 @@
   "slug": "senales-limites-sbom-y-digests",
   "title": "Señales, límites, SBOM y digests",
   "summary": "Construcción reproducible: señales, límites, sbom y digests.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "D02"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "D03-L01",
+    "D03-L02",
+    "D03-L03"
+  ],
   "competencies": [
     "Docker",
     "supply chain"

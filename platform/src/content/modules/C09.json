@@ -6,12 +6,16 @@
   "slug": "observabilidad",
   "title": "Observabilidad",
   "summary": "Cloud Run: observabilidad.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C08"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C09-L01",
+    "C09-L02",
+    "C09-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

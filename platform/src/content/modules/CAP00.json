@@ -6,12 +6,16 @@
   "slug": "capstone-entrega-completa",
   "title": "Capstone: entrega completa",
   "summary": "PR fallida y corregida, merge verde, digest, revisión, release, rollback y limpieza.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C10"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "CAP00-L01",
+    "CAP00-L02",
+    "CAP00-L03"
+  ],
   "competencies": [
     "capstone",
     "evidencia de producción"

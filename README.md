@@ -2,7 +2,7 @@
 
 Academia visual y práctica, en español latinoamericano, para aprender Git, YAML, Java 21, Quarkus, Docker, GitHub Actions y despliegues seguros en Google Cloud Run.
 
-La primera versión publicable contiene **Git + YAML**. Java, Quarkus, Docker, Actions y Cloud Run aparecen como roadmap hasta que cada entrega esté completa; no hay lecciones de relleno.
+La ruta completa contiene **Git + YAML**, **Java + Quarkus**, **Docker + GitHub Actions** y **Cloud Run + capstone**. Cada módulo publica un modelo mental, un laboratorio guiado y un incidente verificable.
 
 ## Estructura
 

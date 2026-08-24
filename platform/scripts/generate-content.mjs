@@ -20,7 +20,66 @@ const slugify = (value) =>
     .replace(/(^-|-$)/g, '');
 const commandList = (commands) => commands.map((command) => `\`${command}\``).join(', ');
 
+const profileFor = (module) => {
+  if (module.id === 'G08')
+    return {
+      system: 'GitHub y sus checks',
+      workspace: 'labs/delivery-readiness-api',
+      runFrom: 'labs/delivery-readiness-api',
+      targetFile: 'README.md',
+      observe: ['gh auth status'],
+    };
+  if (module.delivery === 1 && module.id.startsWith('Y'))
+    return {
+      system: 'el parser YAML y su consumidor',
+      workspace: 'labs/git-sandbox',
+      runFrom: 'labs/git-sandbox',
+      targetFile: 'fixtures/workflow-basic.yml',
+      observe: ['node --version', 'npm ls yaml'],
+    };
+  if (module.delivery === 1)
+    return {
+      system: 'Git',
+      workspace: 'labs/git-sandbox',
+      runFrom: 'labs/git-sandbox/workspace',
+      targetFile: '.',
+      observe: ['../scripts/status.sh'],
+    };
+  if (module.delivery === 2)
+    return {
+      system: module.id.startsWith('J') ? 'Java y la JVM' : 'Quarkus y HTTP',
+      workspace: 'labs/delivery-readiness-api',
+      runFrom: 'labs/delivery-readiness-api',
+      targetFile: module.targetFile,
+      observe: ['./mvnw --version', 'git diff --stat'],
+    };
+  if (module.delivery === 3)
+    return {
+      system: module.id.startsWith('D') ? 'Docker' : 'GitHub Actions',
+      workspace: 'labs/delivery-readiness-api',
+      runFrom: 'labs/delivery-readiness-api',
+      targetFile: module.targetFile,
+      observe: module.id.startsWith('D')
+        ? ['docker version', 'docker image ls']
+        : ['gh auth status', 'gh run list --limit 5'],
+    };
+  return {
+    system: 'Google Cloud y Cloud Run',
+    workspace: 'labs/delivery-readiness-api',
+    runFrom: 'labs/delivery-readiness-api',
+    targetFile: module.targetFile,
+    observe: ['gcloud config list', 'gcloud run services list --region us-central1'],
+  };
+};
+
+const activityKind = (module) => {
+  if (module.delivery === 4) return 'deploy';
+  if (module.id.startsWith('Y') || module.id.startsWith('A')) return 'yaml';
+  return 'command';
+};
+
 function activities(module, order) {
+  const profile = profileFor(module);
   if (order === 1)
     return [
       {
@@ -39,8 +98,8 @@ function activities(module, order) {
         prompt: `Representa ${module.model}`,
         hints: [
           'Usa flechas con verbos.',
-          'Marca lo que Git conoce y lo que no.',
-          'Evita usar “subir” si realmente quieres decir commit o push.',
+          `Marca lo que conoce ${profile.system} y lo que pertenece a otra capa.`,
+          'Distingue estado, identidad y acción con nombres precisos.',
         ],
       },
       {
@@ -68,8 +127,8 @@ function activities(module, order) {
       },
       {
         id: 'ejecuta-lab',
-        kind: module.id.startsWith('Y') ? 'yaml' : 'command',
-        prompt: `Ejecuta desde el sandbox: ${commandList(module.commands)}.`,
+        kind: activityKind(module),
+        prompt: `Ejecuta desde ${profile.runFrom}: ${commandList(module.commands)}.`,
         hints: [
           'Confirma la carpeta actual.',
           'Ejecuta una línea cada vez.',
@@ -94,7 +153,7 @@ function activities(module, order) {
       prompt: module.incident,
       hints: [
         'Detén las modificaciones.',
-        'Captura estado y referencias.',
+        `Captura primero el estado observable de ${profile.system}.`,
         'Formula una hipótesis que puedas refutar.',
       ],
     },
@@ -103,7 +162,7 @@ function activities(module, order) {
       kind: 'explain',
       prompt: 'Elige una corrección, explica el riesgo y descarta al menos una alternativa.',
       hints: [
-        'Diferencia recuperar archivos de reescribir historia.',
+        'Diferencia contener el incidente de corregir su causa.',
         'Indica quién más puede verse afectado.',
         'Incluye el comando de verificación final.',
       ],
@@ -122,10 +181,11 @@ function activities(module, order) {
 }
 
 function body(module, order) {
+  const profile = profileFor(module);
   const headings = ['Modelo mental', 'Laboratorio guiado', 'Incidente y transferencia'];
   const intros = [
     `Esta lección construye el mapa antes de pedirte comandos. ${module.model}`,
-    `Ahora convertirás el modelo en evidencia local. Trabajarás en un sandbox desechable; nada depende de una interfaz gráfica.`,
+    `Ahora convertirás el modelo en evidencia local desde ${profile.runFrom}; nada depende de una animación o respuesta simulada.`,
     `Un incidente comprueba si entendiste la regla o solo memorizaste una secuencia. ${module.incident}`,
   ];
   const steps =
@@ -140,19 +200,39 @@ function body(module, order) {
       : order === 2
         ? [
             'Abre una terminal.',
-            'Entra en `labs/git-sandbox/workspace`.',
-            'Ejecuta `../scripts/status.sh` para capturar el estado.',
+            `Entra en \`${profile.runFrom}\`.`,
+            ...profile.observe.map((command) => `Observa con \`${command}\`.`),
             ...module.commands.map((command) => `Ejecuta \`${command}\`.`),
             'Guarda evidencia en tu nota de la lección.',
           ]
         : [
             'No ejecutes un comando correctivo todavía.',
-            'Captura `git status --short --branch` y `git log --graph --oneline --decorate --all`.',
+            ...profile.observe.map((command) => `Captura la salida de \`${command}\`.`),
             'Formula dos hipótesis.',
             'Elige la prueba más barata.',
             'Corrige, verifica y explica la alternativa descartada.',
           ];
-  return `## ${headings[order - 1]}\n\n${intros[order - 1]}\n\n## Antes de tocar el repositorio\n\nPENSAR separa observación y acción. **Predice** qué debería ocurrir; **Ejecuta** una acción pequeña; **Nombra** la regla; **Sustenta** con documentación; **Argumenta** la decisión; **Recupera** la idea en otro escenario.\n\n> La plataforma no ejecuta Git por ti. Una casilla marcada sin salida, SHA, diff o captura no constituye evidencia.\n\n## Procedimiento\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n## Lo que debes poder explicar\n\n- Qué estado observaste antes y después.\n- Qué parte fue interpretada por Git y cuál por tu shell.\n- Qué comando usarías solo para inspeccionar.\n- Qué riesgo tendría repetir la acción en una rama compartida.\n\n## Lee la fuente oficial\n\nAbre [${module.ref.label}](${module.ref.url}). Primero identifica la versión y el tipo de página. Después busca el término exacto, lee la sintaxis de arriba hacia abajo y construye un experimento mínimo. Parafrasea la regla en dos frases; si no puedes hacerlo, todavía no la dominas.\n\n## Criterio de cierre\n\nLa lección termina cuando tu predicción, la evidencia real y tu explicación coinciden. Si no coinciden, conserva la discrepancia: ese es el material de aprendizaje.\n`;
+  const cloudWarning =
+    module.delivery === 4
+      ? '\n> Los comandos de creación o despliegue pueden generar costo. Confirma proyecto y región, mantén `min-instances=0`, `max-instances=2` y ejecuta la limpieza al terminar. Un presupuesto solo alerta: no bloquea el gasto.\n'
+      : '';
+  const hasPlaceholders = module.commands.some((command) =>
+    /\b(OWNER|REPO|DELIVERY_REPO|PROJECT_ID|BILLING_ACCOUNT_ID|DEPLOY_SERVICE_ACCOUNT|REVISION)\b/.test(
+      command,
+    ),
+  );
+  const placeholderWarning = hasPlaceholders
+    ? '\n> Los nombres en MAYÚSCULAS son marcadores, no valores literales. Antes de ejecutar, reemplázalos por datos de tu repositorio o proyecto y conserva los valores sensibles fuera de las notas.\n'
+    : '';
+  const capstoneWarning =
+    module.id === 'CAP00' && order === 2
+      ? '\n> Ejecuta `./scripts/cleanup-cloud.sh` únicamente después de capturar URL, SHA, digest, revisión, tag y evidencia del rollback. La limpieza es el último paso del capstone.\n'
+      : '';
+  const secondTerminalWarning =
+    ['Q01', 'Q05'].includes(module.id) && order === 2
+      ? '\n> El comando que inicia Quarkus permanece activo. Déjalo en la primera terminal y ejecuta `curl` desde una segunda. Detén el servidor con `Ctrl+C` al terminar.\n'
+      : '';
+  return `## ${headings[order - 1]}\n\n${intros[order - 1]}\n\n## Antes de ejecutar\n\nPENSAR separa observación y acción. **Predice** qué debería ocurrir; **Ejecuta** una acción pequeña; **Nombra** la regla; **Sustenta** con documentación; **Argumenta** la decisión; **Recupera** la idea en otro escenario.\n\n> La plataforma no ejecuta ${profile.system} por ti. Una casilla marcada sin salida, SHA, digest, log o captura no constituye evidencia.\n${cloudWarning}${placeholderWarning}${capstoneWarning}${secondTerminalWarning}\n## Procedimiento\n\n${steps.map((step, index) => `${index + 1}. ${step}`).join('\n')}\n\n## Lo que debes poder explicar\n\n- Qué estado observaste antes y después.\n- Qué parte resolvió ${profile.system} y qué parte interpretó tu shell.\n- Qué comando usarías solo para inspeccionar.\n- Qué riesgo tendría repetir la acción en un entorno compartido o en producción.\n\n## Lee la fuente oficial\n\nAbre [${module.ref.label}](${module.ref.url}). Primero identifica la versión, la plataforma y el tipo de página. Después busca el término exacto, lee firmas o claves de arriba hacia abajo y construye un experimento mínimo. Parafrasea la regla en dos frases; si no puedes hacerlo, todavía no la dominas.\n\n## Criterio de cierre\n\nLa lección termina cuando tu predicción, la evidencia real y tu explicación coinciden. Si no coinciden, conserva la discrepancia: ese es el material de aprendizaje.\n`;
 }
 
 let previousAvailableLesson;
@@ -184,6 +264,7 @@ for (const module of modules) {
   if (module.status !== 'available') continue;
 
   for (const order of [1, 2, 3]) {
+    const profile = profileFor(module);
     const id = `${module.id}-L0${order}`;
     const lessonSlug = `${slug}-${['modelo', 'laboratorio', 'incidente'][order - 1]}`;
     const data = {
@@ -198,7 +279,7 @@ for (const module of modules) {
       ][order - 1],
       summary: [
         module.model,
-        `Ejecuta y documenta ${module.commands.length} comandos en un repositorio desechable.`,
+        `Ejecuta y documenta ${module.commands.length} ${module.commands.length === 1 ? 'comando' : 'comandos'} desde ${profile.runFrom}.`,
         module.incident,
       ][order - 1],
       estimatedMinutes: [35, 55, 45][order - 1],
@@ -223,9 +304,9 @@ for (const module of modules) {
       ...(order === 2
         ? {
             lab: {
-              workspace: 'labs/git-sandbox/workspace',
-              targetFile: module.id.startsWith('Y') ? 'fixtures/workflow-basic.yml' : '.',
-              runFrom: 'labs/git-sandbox/workspace',
+              workspace: profile.workspace,
+              targetFile: profile.targetFile,
+              runFrom: profile.runFrom,
               commands: module.commands,
               expectedEvidence: [
                 'salida del estado inicial',
@@ -244,4 +325,6 @@ for (const module of modules) {
   }
 }
 
-console.log(`Contenido generado: ${modules.length} módulos y 39 lecciones publicadas.`);
+console.log(
+  `Contenido generado: ${modules.length} módulos y ${modules.filter((module) => module.status === 'available').length * 3} lecciones publicadas.`,
+);

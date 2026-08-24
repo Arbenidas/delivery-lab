@@ -6,12 +6,16 @@
   "slug": "probes-y-secretos",
   "title": "Probes y secretos",
   "summary": "Cloud Run: probes y secretos.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C05"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C06-L01",
+    "C06-L02",
+    "C06-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

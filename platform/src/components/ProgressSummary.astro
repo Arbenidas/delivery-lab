@@ -1,6 +1,15 @@
-<section class="progress panel" data-progress-summary>
-  <header><span class="mono-label">Progreso local</span><strong data-count>0 / 39</strong></header>
-  <progress class="meter" max="39" value="0" data-meter>0 de 39</progress>
+---
+interface Props {
+  total: number;
+}
+const { total } = Astro.props;
+---
+
+<section class="progress panel" data-progress-summary data-total={total}>
+  <header>
+    <span class="mono-label">Progreso local</span><strong data-count>0 / {total}</strong>
+  </header>
+  <progress class="meter" max={total} value="0" data-meter>0 de {total}</progress>
   <dl>
     <div><dt>En progreso</dt><dd data-in-progress>0</dd></div><div>
       <dt>Completadas</dt><dd data-completed>0</dd>
@@ -11,13 +20,14 @@
   import { deriveState, listProgress, onProgressChange } from '../lib/progress';
   const root = document.querySelector<HTMLElement>('[data-progress-summary]');
   if (root) {
+    const total = Number(root.dataset.total);
     const render = async () => {
       const rows = await listProgress();
       const states = rows.map((row) => deriveState(row));
       const completed = states.filter((state) => state === 'completed').length;
       const retained = states.filter((state) => state === 'retained').length;
       const done = completed + retained;
-      root.querySelector('[data-count]')!.textContent = `${done} / 39`;
+      root.querySelector('[data-count]')!.textContent = `${done} / ${total}`;
       root.querySelector('[data-in-progress]')!.textContent = String(
         states.filter((state) => state === 'in_progress').length,
       );
@@ -25,7 +35,7 @@
       root.querySelector('[data-retained]')!.textContent = String(retained);
       const meter = root.querySelector<HTMLProgressElement>('[data-meter]')!;
       meter.value = done;
-      meter.textContent = `${done} de 39`;
+      meter.textContent = `${done} de ${total}`;
     };
     await render();
     onProgressChange(render);

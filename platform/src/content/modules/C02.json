@@ -6,12 +6,16 @@
   "slug": "apis-iam-y-service-accounts",
   "title": "APIs, IAM y service accounts",
   "summary": "Cloud Run: apis, iam y service accounts.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C01"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C02-L01",
+    "C02-L02",
+    "C02-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

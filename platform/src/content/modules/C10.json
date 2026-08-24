@@ -6,12 +6,16 @@
   "slug": "trafico-rollback-e-incidentes",
   "title": "Tráfico, rollback e incidentes",
   "summary": "Cloud Run: tráfico, rollback e incidentes.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C09"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C10-L01",
+    "C10-L02",
+    "C10-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

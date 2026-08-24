@@ -6,12 +6,16 @@
   "slug": "gcloud-y-configuracion",
   "title": "gcloud y configuración",
   "summary": "Cloud Run: gcloud y configuración.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C00"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C01-L01",
+    "C01-L02",
+    "C01-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

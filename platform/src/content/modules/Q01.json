@@ -6,12 +6,16 @@
   "slug": "proyecto-quarkus-y-dev-mode",
   "title": "Proyecto Quarkus y dev mode",
   "summary": "Quarkus 3.33.3.1 LTS: proyecto quarkus y dev mode.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "Q00"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "Q01-L01",
+    "Q01-L02",
+    "Q01-L03"
+  ],
   "competencies": [
     "Quarkus",
     "API REST"

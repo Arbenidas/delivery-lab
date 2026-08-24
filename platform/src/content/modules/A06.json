@@ -6,12 +6,16 @@
   "slug": "logs-reintentos-y-gh",
   "title": "Logs, reintentos y gh",
   "summary": "GitHub Actions: logs, reintentos y gh.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A05"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A06-L01",
+    "A06-L02",
+    "A06-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"

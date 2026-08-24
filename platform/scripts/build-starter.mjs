@@ -12,7 +12,7 @@ await mkdir(outputDir, { recursive: true });
 const startPath = path.join(outputDir, 'INICIA-AQUI.md');
 await writeFile(
   startPath,
-  `# Delivery Lab starter\n\n1. Entra en \`labs/git-sandbox\`.\n2. Ejecuta \`./scripts/reset.sh\`.\n3. Entra en \`workspace\` y ejecuta \`../scripts/status.sh\`.\n\nNo contiene soluciones ni credenciales. No pegues claves de Google Cloud en este directorio.\n`,
+  `# Delivery Lab starter\n\n1. Entra en \`labs/git-sandbox\`.\n2. Ejecuta \`npm ci\` y después \`./scripts/reset.sh\`.\n3. Entra en \`workspace\` y ejecuta \`../scripts/status.sh\`.\n\nNo contiene soluciones ni credenciales. No pegues claves de Google Cloud en este directorio.\n`,
 );
 const destination = path.join(outputDir, 'delivery-lab-starter.zip');
 const archiveDate = new Date('2026-01-01T00:00:00.000Z');
@@ -24,6 +24,7 @@ archive.glob(
     dot: true,
     ignore: [
       'labs/**/target/**',
+      'labs/**/node_modules/**',
       'labs/git-sandbox/workspace/**',
       'labs/**/.git/**',
       'labs/**/.DS_Store',

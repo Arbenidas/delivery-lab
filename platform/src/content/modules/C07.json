@@ -6,12 +6,16 @@
   "slug": "workload-identity-federation",
   "title": "Workload Identity Federation",
   "summary": "Cloud Run: workload identity federation.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "C06"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "C07-L01",
+    "C07-L02",
+    "C07-L03"
+  ],
   "competencies": [
     "Cloud Run",
     "operación"

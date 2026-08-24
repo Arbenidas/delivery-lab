@@ -6,12 +6,16 @@
   "slug": "errores-archivos-y-tiempo",
   "title": "Errores, archivos y tiempo",
   "summary": "Excepciones, I/O y fechas con zonas.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J05"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J06-L01",
+    "J06-L02",
+    "J06-L03"
+  ],
   "competencies": [
     "excepciones",
     "I/O"

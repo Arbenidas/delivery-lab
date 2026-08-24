@@ -6,12 +6,16 @@
   "slug": "maven-pruebas-y-diagnostico",
   "title": "Maven, pruebas y diagnóstico",
   "summary": "Wrapper, dependencias, JUnit, memoria y GC.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "J08"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "J09-L01",
+    "J09-L02",
+    "J09-L03"
+  ],
   "competencies": [
     "Maven",
     "JUnit"

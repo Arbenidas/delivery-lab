@@ -6,12 +6,16 @@
   "slug": "cache-artefactos-y-servicios",
   "title": "Caché, artefactos y servicios",
   "summary": "GitHub Actions: caché, artefactos y servicios.",
-  "status": "roadmap",
-  "estimatedHours": 4,
+  "status": "available",
+  "estimatedHours": 3,
   "prerequisites": [
-    "Y01"
+    "A03"
   ],
-  "lessonIds": [],
+  "lessonIds": [
+    "A04-L01",
+    "A04-L02",
+    "A04-L03"
+  ],
   "competencies": [
     "GitHub Actions",
     "CI"
