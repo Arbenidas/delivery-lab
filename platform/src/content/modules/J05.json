@@ -1,0 +1,19 @@
+{
+  "id": "J05",
+  "prefix": "J",
+  "order": 18,
+  "delivery": 2,
+  "slug": "colecciones-y-genericos",
+  "title": "Colecciones y genéricos",
+  "summary": "Modelar grupos sin perder seguridad de tipos.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "colecciones",
+    "genéricos"
+  ]
+}

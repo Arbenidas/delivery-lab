@@ -1,0 +1,259 @@
+---
+interface Activity {
+  id: string;
+  kind: string;
+  prompt: string;
+  hints: string[];
+}
+interface Props {
+  lessonId: string;
+  activities: Activity[];
+}
+const { lessonId, activities } = Astro.props;
+---
+
+<section class="workspace panel" data-lesson-workspace data-lesson-id={lessonId}>
+  <header>
+    <span class="mono-label">Cuaderno de evidencia</span>
+    <span class="workspace__state" data-state>No iniciada</span>
+  </header>
+  <div class="storage-warning" data-storage-warning hidden>
+    <strong>Modo temporal.</strong> IndexedDB no está disponible. Puedes estudiar y exportar mientras
+    esta pestaña siga abierta.
+  </div>
+  {
+    activities.map((activity, index) => (
+      <article class="activity" data-activity={activity.id}>
+        <div class="activity__heading">
+          <>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <h3>{activity.kind}</h3>
+          </>
+        </div>
+        <p>{activity.prompt}</p>
+        <label for={`${lessonId}-${activity.id}`}>Tu respuesta o evidencia</label>
+        <textarea
+          id={`${lessonId}-${activity.id}`}
+          data-answer={activity.id}
+          maxlength="5000"
+          rows="5"
+          placeholder="Escribe qué predijiste, qué observaste y cómo lo verificaste."
+        />
+        {activity.hints.length > 0 && (
+          <details>
+            <summary>Consultar pistas socráticas</summary>
+            <ol>
+              {activity.hints.map((hint) => (
+                <li>{hint}</li>
+              ))}
+            </ol>
+          </details>
+        )}
+      </article>
+    ))
+  }
+  <label for={`${lessonId}-note`}>Nota privada de la lección</label>
+  <textarea
+    id={`${lessonId}-note`}
+    data-note
+    maxlength="10000"
+    rows="6"
+    placeholder="Dudas, enlaces a runs, SHA, digest o revisión."></textarea>
+  <details class="evidence-fields">
+    <summary>Registrar identidad de una entrega</summary>
+    <div class="evidence-grid">
+      <label
+        >URL del run<input
+          type="url"
+          data-evidence="runUrl"
+          placeholder="https://github.com/…/actions/runs/…"
+        /></label
+      >
+      <label
+        >SHA<input type="text" data-evidence="sha" maxlength="40" placeholder="a84f2c1" /></label
+      >
+      <label
+        >Digest<input
+          type="text"
+          data-evidence="digest"
+          maxlength="80"
+          placeholder="sha256:…"
+        /></label
+      >
+      <label
+        >Revisión<input
+          type="text"
+          data-evidence="revision"
+          maxlength="100"
+          placeholder="api-00017"
+        /></label
+      >
+    </div>
+  </details>
+  <div class="cluster">
+    <button class="button button--quiet" type="button" data-save>Guardar evidencia</button>
+    <button class="button button--accent" type="button" data-complete>Confirmado por mí</button>
+  </div>
+  <p class="workspace__message" data-message aria-live="polite"></p>
+</section>
+
+<script>
+  import { completeLesson, deriveState, getLesson, saveLesson } from '../lib/progress';
+  const root = document.querySelector<HTMLElement>('[data-lesson-workspace]');
+  if (root) {
+    const id = root.dataset.lessonId ?? '';
+    const answers = [...root.querySelectorAll<HTMLTextAreaElement>('[data-answer]')];
+    const note = root.querySelector<HTMLTextAreaElement>('[data-note]');
+    const evidence = [...root.querySelectorAll<HTMLInputElement>('[data-evidence]')];
+    const message = root.querySelector<HTMLElement>('[data-message]');
+    const state = root.querySelector<HTMLElement>('[data-state]');
+    const labels = {
+      not_started: 'No iniciada',
+      in_progress: 'En progreso',
+      completed: 'Completada',
+      retained: 'Retenida',
+    };
+    const refresh = async () => {
+      const progress = await getLesson(id);
+      answers.forEach((field) => {
+        field.value = progress?.answers[field.dataset.answer ?? ''] ?? '';
+      });
+      if (note) note.value = progress?.note ?? '';
+      evidence.forEach((field) => {
+        const key = field.dataset.evidence as keyof NonNullable<typeof progress>['evidence'];
+        field.value = progress?.evidence[key] ?? '';
+      });
+      if (state) state.textContent = labels[deriveState(progress)];
+    };
+    const collect = () =>
+      Object.fromEntries(answers.map((field) => [field.dataset.answer ?? '', field.value.trim()]));
+    const collectEvidence = () =>
+      Object.fromEntries(
+        evidence
+          .map((field) => [field.dataset.evidence ?? '', field.value.trim()])
+          .filter(([, value]) => value),
+      );
+    root.querySelector('[data-save]')?.addEventListener('click', async () => {
+      const current = await getLesson(id);
+      await saveLesson(id, {
+        answers: collect(),
+        note: note?.value.trim() ?? '',
+        evidence: collectEvidence(),
+        attempts: (current?.attempts ?? 0) + 1,
+      });
+      if (message) message.textContent = 'Evidencia guardada en este dispositivo.';
+      await refresh();
+    });
+    root.querySelector('[data-complete]')?.addEventListener('click', async () => {
+      await saveLesson(id, {
+        answers: collect(),
+        note: note?.value.trim() ?? '',
+        evidence: collectEvidence(),
+      });
+      await completeLesson(id);
+      if (message)
+        message.textContent = 'Lección completada. Primer repaso programado para mañana.';
+      await refresh();
+    });
+    document.addEventListener('delivery-storage-fallback', () => {
+      const warning = root.querySelector<HTMLElement>('[data-storage-warning]');
+      if (warning) warning.hidden = false;
+    });
+    await refresh();
+  }
+</script>
+
+<style>
+  .workspace {
+    margin-top: var(--space-3xl);
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-bottom: var(--space-md);
+  }
+  .workspace__state {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .activity {
+    padding-block: var(--space-xl);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .activity__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+  .activity__heading span {
+    font-family: var(--font-mono);
+  }
+  label {
+    display: block;
+    margin-top: var(--space-md);
+    font-weight: 700;
+  }
+  textarea {
+    width: 100%;
+    min-height: 7rem;
+    resize: vertical;
+    border: var(--line) solid var(--color-ink);
+    border-radius: var(--radius);
+    padding: var(--space-md);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  textarea:hover {
+    background: var(--color-paper-3);
+  }
+  input {
+    width: 100%;
+    min-height: 3rem;
+    border: var(--line) solid var(--color-ink);
+    padding: var(--space-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .evidence-fields {
+    margin-block: var(--space-lg);
+    border-block: 1px solid var(--color-rule);
+    padding-block: var(--space-md);
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+  details {
+    margin-top: var(--space-md);
+  }
+  summary {
+    min-height: 2.75rem;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .storage-warning {
+    margin-block: var(--space-md);
+    padding: var(--space-md);
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+  }
+  .workspace__message {
+    min-height: 1lh;
+    font-weight: 700;
+  }
+  @media (max-width: 42rem) {
+    .workspace {
+      margin-inline: calc(var(--space-md) * -1);
+      padding-inline: var(--space-md);
+      border-inline: 0;
+      box-shadow: none;
+    }
+    .evidence-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

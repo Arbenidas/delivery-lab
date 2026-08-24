@@ -1,0 +1,23 @@
+{
+  "id": "G02",
+  "prefix": "G",
+  "order": 3,
+  "delivery": 1,
+  "slug": "working-tree-index-y-commit",
+  "title": "Working tree, index y commit",
+  "summary": "Dominar las tres zonas que explican add, restore y commit.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G01"
+  ],
+  "lessonIds": [
+    "G02-L01",
+    "G02-L02",
+    "G02-L03"
+  ],
+  "competencies": [
+    "index",
+    "staging selectivo"
+  ]
+}

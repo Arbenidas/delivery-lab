@@ -1,0 +1,103 @@
+<section class="simulator panel" data-yaml-lab>
+  <header>
+    <span class="mono-label">YamlTreeLab</span><h2>De indentación a árbol</h2><p>
+      Edita el YAML y observa datos, no “instrucciones mágicas”.
+    </p>
+  </header>
+  <div class="yaml-grid">
+    <label
+      >YAML<textarea data-yaml spellcheck="false"
+        >name: CI on: [push] jobs: test: runs-on: ubuntu-latest steps: - run: ./mvnw verify</textarea
+      ></label
+    >
+    <section aria-live="polite">
+      <span class="mono-label">Árbol interpretado</span><pre data-tree><code /></pre><p data-error>
+      </p>
+    </section>
+  </div>
+</section>
+<script>
+  import { parse } from 'yaml';
+  const root = document.querySelector<HTMLElement>('[data-yaml-lab]');
+  if (root) {
+    const input = root.querySelector<HTMLTextAreaElement>('[data-yaml]')!;
+    const tree = root.querySelector<HTMLElement>('[data-tree] code')!;
+    const error = root.querySelector<HTMLElement>('[data-error]')!;
+    const render = (value: unknown, depth = 0): string => {
+      const pad = '  '.repeat(depth);
+      if (Array.isArray(value))
+        return value
+          .map((item, index) => `${pad}├─ [${index}]\n${render(item, depth + 1)}`)
+          .join('\n');
+      if (value && typeof value === 'object')
+        return Object.entries(value)
+          .map(
+            ([key, item]) =>
+              `${pad}├─ ${key}${typeof item === 'object' ? '' : `: ${String(item)}`}\n${typeof item === 'object' ? render(item, depth + 1) : ''}`,
+          )
+          .join('\n');
+      return `${pad}${String(value)}`;
+    };
+    const update = () => {
+      try {
+        tree.textContent = render(parse(input.value));
+        error.textContent = 'YAML válido. Falta comprobar el esquema del consumidor.';
+      } catch (cause) {
+        tree.textContent = '';
+        error.textContent = `No se pudo construir el árbol: ${cause instanceof Error ? cause.message : 'error desconocido'}`;
+      }
+    };
+    input.addEventListener('input', update);
+    update();
+  }
+</script>
+<style>
+  header {
+    padding: var(--space-lg);
+  }
+  header p {
+    margin-bottom: 0;
+  }
+  .yaml-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  label,
+  .yaml-grid section {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+  }
+  label {
+    font-weight: 700;
+  }
+  textarea {
+    width: 100%;
+    min-height: 22rem;
+    resize: vertical;
+    border: 0;
+    padding: var(--space-md);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+    font-family: var(--font-mono);
+  }
+  .yaml-grid section {
+    border-left: var(--line) solid var(--color-ink);
+  }
+  pre {
+    flex: 1;
+    margin: 0;
+  }
+  @media (max-width: 48rem) {
+    .yaml-grid {
+      grid-template-columns: 1fr;
+    }
+    .yaml-grid section {
+      border-top: var(--line) solid var(--color-ink);
+      border-left: 0;
+    }
+  }
+</style>

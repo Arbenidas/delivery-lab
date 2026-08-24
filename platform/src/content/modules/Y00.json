@@ -1,0 +1,23 @@
+{
+  "id": "Y00",
+  "prefix": "Y",
+  "order": 11,
+  "delivery": 1,
+  "slug": "yaml-sin-magia",
+  "title": "YAML sin magia",
+  "summary": "Escalares, listas, mapas, indentación y strings multilínea.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G09"
+  ],
+  "lessonIds": [
+    "Y00-L01",
+    "Y00-L02",
+    "Y00-L03"
+  ],
+  "competencies": [
+    "árbol YAML",
+    "indentación"
+  ]
+}

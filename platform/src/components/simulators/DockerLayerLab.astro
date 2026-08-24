@@ -1,0 +1,86 @@
+<section class="simulator panel" data-layer-lab>
+  <header>
+    <span class="mono-label">DockerLayerLab</span><h2>Capas y caché</h2><p>
+      Cambia la instrucción que se modificó. Esa capa y todas las siguientes deben reconstruirse.
+    </p>
+  </header>
+  <div class="layers" data-layers></div>
+  <div class="controls">
+    <label
+      >Primera capa modificada <select data-change
+        ><option value="0">FROM</option><option value="1">COPY pom.xml</option><option value="2"
+          >RUN mvnw dependency:go-offline</option
+        ><option value="3" selected>COPY src</option><option value="4">RUN mvnw package</option
+        ></select
+      ></label
+    >
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-layer-lab]');
+  if (root) {
+    const labels = [
+      'FROM eclipse-temurin:21',
+      'COPY pom.xml',
+      'RUN ./mvnw dependency:go-offline',
+      'COPY src ./src',
+      'RUN ./mvnw package',
+    ];
+    const select = root.querySelector<HTMLSelectElement>('[data-change]')!;
+    const render = () => {
+      const changed = Number(select.value);
+      root.querySelector('[data-layers]')!.innerHTML = labels
+        .map(
+          (label, index) =>
+            `<div class="layer ${index < changed ? 'cached' : 'rebuilt'}"><code>${label}</code><strong>${index < changed ? 'CACHÉ' : 'REBUILD'}</strong></div>`,
+        )
+        .join('');
+    };
+    select.addEventListener('change', render);
+    render();
+  }
+</script>
+<style>
+  header,
+  .controls {
+    padding: var(--space-lg);
+  }
+  .layers {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-xs);
+    border-block: var(--line) solid var(--color-ink);
+    padding: var(--space-xl);
+    background: var(--color-console);
+  }
+  :global(.layer) {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    border: 2px solid var(--color-console-ink);
+    padding: var(--space-sm);
+    color: var(--color-console-ink);
+  }
+  :global(.layer.cached strong) {
+    color: var(--color-accent);
+  }
+  :global(.layer.rebuilt) {
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+  }
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    font-weight: 700;
+  }
+  select {
+    min-height: 3rem;
+    border: var(--line) solid var(--color-ink);
+    background: var(--color-paper-2);
+    padding: var(--space-sm);
+  }
+</style>

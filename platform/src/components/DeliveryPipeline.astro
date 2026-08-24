@@ -1,0 +1,128 @@
+<figure
+  class="pipeline panel panel--console"
+  tabindex="0"
+  aria-label="Diagrama desplazable del flujo de una entrega verificable"
+>
+  <svg viewBox="0 0 900 320" role="img" aria-labelledby="pipeline-title pipeline-desc">
+    <title id="pipeline-title">Flujo de una entrega verificable</title>
+    <desc id="pipeline-desc"
+      >Un commit activa un workflow, crea una imagen con digest, despliega una revisión y después
+      recibe tráfico.</desc
+    >
+    <defs>
+      <marker
+        id="arrow"
+        viewBox="0 0 10 10"
+        refX="8"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-accent)"></path>
+      </marker>
+    </defs>
+    <path class="trace" d="M110 155 H250 M360 155 H500 M610 155 H750" marker-end="url(#arrow)"
+    ></path>
+    <g transform="translate(25 90)"
+      ><rect width="170" height="130"></rect><text x="18" y="38">COMMIT</text><text
+        class="detail"
+        x="18"
+        y="73">sha: a84f2c1</text
+      ><text class="detail" x="18" y="101">ref: main</text></g
+    >
+    <g transform="translate(250 90)"
+      ><rect width="170" height="130"></rect><text x="18" y="38">WORKFLOW</text><text
+        class="detail"
+        x="18"
+        y="73">ci → deploy</text
+      ><text class="detail" x="18" y="101">OIDC</text></g
+    >
+    <g transform="translate(475 90)"
+      ><rect width="170" height="130"></rect><text x="18" y="38">DIGEST</text><text
+        class="detail"
+        x="18"
+        y="73">sha256:…</text
+      ><text class="detail" x="18" y="101">inmutable</text></g
+    >
+    <g transform="translate(700 90)"
+      ><rect width="170" height="130"></rect><text x="18" y="38">REVISIÓN</text><text
+        class="detail"
+        x="18"
+        y="73">api-00017</text
+      ><text class="detail" x="18" y="101">tráfico: 100 %</text></g
+    >
+    <text class="caption" x="25" y="44"
+      >DELIVERY TRACE / UNA MISMA IDENTIDAD DESDE GIT HASTA PRODUCCIÓN</text
+    >
+  </svg>
+  <figcaption>
+    <ol>
+      <li>Git identifica el código con un SHA.</li>
+      <li>Actions verifica y construye una sola vez.</li>
+      <li>Artifact Registry identifica bytes con un digest.</li>
+      <li>Cloud Run crea una revisión inmutable y mueve tráfico.</li>
+    </ol>
+  </figcaption>
+</figure>
+
+<style>
+  .pipeline {
+    margin: 0;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    min-height: 20rem;
+    padding: var(--space-md);
+  }
+  rect {
+    fill: var(--color-console-2);
+    stroke: var(--color-console-ink);
+    stroke-width: 2;
+  }
+  text {
+    fill: var(--color-console-ink);
+    font-family: var(--font-display);
+    font-size: 23px;
+  }
+  .detail,
+  .caption {
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+  .caption {
+    fill: var(--color-accent);
+    font-weight: 700;
+  }
+  .trace {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-dasharray: 9 8;
+  }
+  figcaption {
+    border-top: var(--line) solid var(--color-console-ink);
+    padding: var(--space-md) var(--space-lg);
+  }
+  figcaption ol {
+    display: grid;
+    max-width: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 48rem) {
+    svg {
+      min-width: 47rem;
+    }
+    .pipeline {
+      overflow-x: auto;
+    }
+    figcaption ol {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

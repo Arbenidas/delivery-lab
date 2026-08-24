@@ -1,0 +1,19 @@
+{
+  "id": "D02",
+  "prefix": "D",
+  "order": 31,
+  "delivery": 3,
+  "slug": "multi-stage-y-usuario-no-root",
+  "title": "Multi-stage y usuario no root",
+  "summary": "Construcción reproducible: multi-stage y usuario no root.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Docker",
+    "supply chain"
+  ]
+}

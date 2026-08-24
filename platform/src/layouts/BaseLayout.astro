@@ -1,0 +1,53 @@
+---
+import SiteNavigation from '../components/SiteNavigation.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es-419">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <div class="app-shell">
+      <SiteNavigation pathname={Astro.url.pathname} />
+      <main id="contenido" class="page-main">
+        <div class="page-frame"><slot /></div>
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: var(--z-modal);
+    transform: translateY(-180%);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    padding: var(--space-sm);
+    border: var(--line) solid var(--color-ink);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+</style>

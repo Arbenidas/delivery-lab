@@ -1,0 +1,23 @@
+{
+  "id": "G00",
+  "prefix": "G",
+  "order": 1,
+  "delivery": 1,
+  "slug": "configurar-git-y-pedir-ayuda",
+  "title": "Configurar Git y pedir ayuda",
+  "summary": "Identidad, configuración por alcance y documentación integrada.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "O00"
+  ],
+  "lessonIds": [
+    "G00-L01",
+    "G00-L02",
+    "G00-L03"
+  ],
+  "competencies": [
+    "git config",
+    "git help"
+  ]
+}

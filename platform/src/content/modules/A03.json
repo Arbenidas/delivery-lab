@@ -1,0 +1,19 @@
+{
+  "id": "A03",
+  "prefix": "A",
+  "order": 36,
+  "delivery": 3,
+  "slug": "dag-matrices-y-concurrencia",
+  "title": "DAG, matrices y concurrencia",
+  "summary": "GitHub Actions: dag, matrices y concurrencia.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "GitHub Actions",
+    "CI"
+  ]
+}

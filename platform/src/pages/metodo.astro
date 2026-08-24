@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const steps = [
+  ['Predice', 'Escribe qué esperas que cambie antes de ejecutar.'],
+  ['Ejecuta', 'Haz una acción pequeña en el laboratorio real.'],
+  ['Nombra', 'Identifica la regla o confusión precisa.'],
+  ['Sustenta', 'Busca la firma, el esquema o el contrato oficial.'],
+  ['Argumenta', 'Explica por qué funciona y qué alternativa descartaste.'],
+  ['Recupera', 'Resuelve otra condición sin copiar la secuencia.'],
+];
+---
+
+<BaseLayout
+  title="Método PENSAR — Delivery Lab"
+  description="Método de aprendizaje para delivery basado en predicción, evidencia y recuperación."
+  ><header class="method-head">
+    <h1>No memorices el pipeline. Reconstruye el modelo.</h1><p>
+      El objetivo no es producir YAML de memoria. Es poder diagnosticar por qué una entrega no llegó
+      a producción y demostrarlo.
+    </p>
+  </header><ol class="steps">
+    {
+      steps.map(([title, copy], index) => (
+        <li class="panel">
+          <>
+            <span>0{index + 1}</span>
+            <h2>{title}</h2>
+            <p>{copy}</p>
+          </>
+        </li>
+      ))
+    }
+  </ol><section class="evidence panel panel--console">
+    <h2>Una afirmación necesita evidencia.</h2><ul>
+      <li>“El código está en main” → SHA y ref.</li><li>
+        “La imagen desplegada es esta” → digest.
+      </li><li>“Producción usa la versión nueva” → revisión y tráfico.</li><li>
+        “El pipeline fue seguro” → permisos, identidad y logs.
+      </li>
+    </ul>
+  </section></BaseLayout
+>
+<style>
+  .method-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .method-head p {
+    font-size: 1.3rem;
+  }
+  .steps {
+    display: grid;
+    max-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+    padding: 0;
+    list-style: none;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--space-sm) var(--space-lg);
+    padding: var(--space-xl);
+  }
+  .steps li > span {
+    grid-row: 1/3;
+    font-family: var(--font-mono);
+  }
+  .steps p {
+    margin: 0;
+  }
+  .evidence {
+    margin-top: var(--space-3xl);
+    padding: var(--space-xl);
+  }
+  @media (max-width: 48rem) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

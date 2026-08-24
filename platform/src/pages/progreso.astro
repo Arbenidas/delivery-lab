@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProgressSummary from '../components/ProgressSummary.astro';
+import ReviewQueue from '../components/ReviewQueue.astro';
+---
+
+<BaseLayout
+  title="Progreso — Delivery Lab"
+  description="Estado derivado de tus intentos, completados y repasos locales."
+  ><header class="page-head">
+    <h1>Tu evidencia, no un porcentaje inventado.</h1><p>
+      El estado se deriva de intentos, finalización y cuatro recuperaciones espaciadas.
+    </p>
+  </header><div class="dashboard"><ProgressSummary /><ReviewQueue /></div></BaseLayout
+>
+<style>
+  .page-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .page-head p {
+    font-size: 1.3rem;
+  }
+  .dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-xl);
+  }
+  @media (max-width: 52rem) {
+    .dashboard {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

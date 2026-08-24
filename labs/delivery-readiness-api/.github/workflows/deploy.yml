@@ -1,0 +1,78 @@
+name: Deploy production
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: production
+  cancel-in-progress: false
+env:
+  REGION: us-central1
+  SERVICE: delivery-readiness-api
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Authenticate without a JSON key
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+      - name: Configure gcloud
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          version: ">= 541.0.0"
+      - name: Build, publish and resolve digest
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="${REGION}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/delivery/readiness-api"
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker build --label "org.opencontainers.image.revision=${GITHUB_SHA}" --tag "${image}:${GITHUB_SHA}" .
+          docker push "${image}:${GITHUB_SHA}"
+          digest="$(gcloud artifacts docker images describe "${image}:${GITHUB_SHA}" --format='value(image_summary.digest)')"
+          test -n "$digest"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Deploy exactly that digest
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcloud run deploy "$SERVICE" \
+            --project "${{ vars.GCP_PROJECT_ID }}" \
+            --region "$REGION" \
+            --image "${{ steps.image.outputs.image }}@${{ steps.image.outputs.digest }}" \
+            --service-account "${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }}" \
+            --no-allow-unauthenticated \
+            --min 0 --max 2 --cpu 1 --memory 512Mi --concurrency 80 \
+            --set-env-vars "DELIVERY_SHA=${GITHUB_SHA},DELIVERY_ENVIRONMENT=production" \
+            --quiet
+          url="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
+          revision="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.latestReadyRevisionName)')"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Authenticated smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(gcloud auth print-identity-token --audiences='${{ steps.deploy.outputs.url }}')"
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${token}" \
+            "${{ steps.deploy.outputs.url }}/q/health"
+      - name: Deployment evidence
+        run: |
+          {
+            echo "## Production deployment"
+            echo "- URL: ${{ steps.deploy.outputs.url }}"
+            echo "- SHA: \`${GITHUB_SHA}\`"
+            echo "- Digest: \`${{ steps.image.outputs.digest }}\`"
+            echo "- Revision: \`${{ steps.deploy.outputs.revision }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

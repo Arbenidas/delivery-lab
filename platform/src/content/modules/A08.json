@@ -1,0 +1,19 @@
+{
+  "id": "A08",
+  "prefix": "A",
+  "order": 41,
+  "delivery": 3,
+  "slug": "runners-y-gobierno",
+  "title": "Runners y gobierno",
+  "summary": "GitHub Actions: runners y gobierno.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "GitHub Actions",
+    "CI"
+  ]
+}

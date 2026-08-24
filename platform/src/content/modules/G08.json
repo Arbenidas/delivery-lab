@@ -1,0 +1,23 @@
+{
+  "id": "G08",
+  "prefix": "G",
+  "order": 9,
+  "delivery": 1,
+  "slug": "pull-requests-y-checks",
+  "title": "Pull requests y checks",
+  "summary": "Usar una PR personal para revisar el cambio, no solo para pedir permiso.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G07"
+  ],
+  "lessonIds": [
+    "G08-L01",
+    "G08-L02",
+    "G08-L03"
+  ],
+  "competencies": [
+    "pull requests",
+    "checks"
+  ]
+}

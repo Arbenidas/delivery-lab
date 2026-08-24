@@ -1,0 +1,24 @@
+{
+  "id": "Y01",
+  "prefix": "Y",
+  "order": 12,
+  "delivery": 1,
+  "slug": "reutilizacion-y-validacion-yaml",
+  "title": "Reutilización y validación YAML",
+  "summary": "Anchors, aliases, merge keys, schemas y errores de interpretación.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "Y00"
+  ],
+  "lessonIds": [
+    "Y01-L01",
+    "Y01-L02",
+    "Y01-L03"
+  ],
+  "competencies": [
+    "anchors",
+    "schemas",
+    "diagnóstico YAML"
+  ]
+}

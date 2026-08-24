@@ -1,0 +1,19 @@
+{
+  "id": "J00",
+  "prefix": "J",
+  "order": 13,
+  "delivery": 2,
+  "slug": "jdk-jvm-y-jshell",
+  "title": "JDK, JVM y JShell",
+  "summary": "Instalar Java 21, compilar y observar bytecode.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "JDK 21",
+    "JVM"
+  ]
+}

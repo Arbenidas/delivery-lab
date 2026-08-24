@@ -1,0 +1,19 @@
+{
+  "id": "Q01",
+  "prefix": "Q",
+  "order": 24,
+  "delivery": 2,
+  "slug": "proyecto-quarkus-y-dev-mode",
+  "title": "Proyecto Quarkus y dev mode",
+  "summary": "Quarkus 3.33.3.1 LTS: proyecto quarkus y dev mode.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Quarkus",
+    "API REST"
+  ]
+}

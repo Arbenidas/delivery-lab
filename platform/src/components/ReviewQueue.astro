@@ -1,0 +1,85 @@
+<section class="queue panel" data-review-queue>
+  <header>
+    <span class="mono-label">Repasos vencidos</span><strong data-review-count>0</strong>
+  </header>
+  <div data-review-list><p>No hay repasos pendientes en este dispositivo.</p></div>
+</section>
+<script>
+  import { listProgress, reviewLesson } from '../lib/progress';
+  const root = document.querySelector<HTMLElement>('[data-review-queue]');
+  if (root) {
+    const render = async () => {
+      const now = new Date();
+      const rows = (await listProgress()).filter(
+        (row) =>
+          row.completedAtUtc &&
+          row.reviewStage < 4 &&
+          row.reviewDueAtUtc &&
+          new Date(row.reviewDueAtUtc) <= now,
+      );
+      root.querySelector('[data-review-count]')!.textContent = String(rows.length);
+      const list = root.querySelector<HTMLElement>('[data-review-list]')!;
+      list.innerHTML = rows.length
+        ? rows
+            .map(
+              (row) =>
+                `<article data-review="${row.id}"><div><strong>${row.id}</strong><span>Etapa ${row.reviewStage + 1} de 4</span></div><div><button type="button" data-result="again">Necesito repetir</button><button type="button" data-result="correct">Lo recuperé</button></div></article>`,
+            )
+            .join('')
+        : '<p>No hay repasos pendientes en este dispositivo.</p>';
+    };
+    root.addEventListener('click', async (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-result]');
+      const id = button?.closest<HTMLElement>('[data-review]')?.dataset.review;
+      if (!button || !id) return;
+      await reviewLesson(id, button.dataset.result === 'correct');
+      await render();
+    });
+    await render();
+  }
+</script>
+<style>
+  .queue {
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-bottom: var(--space-md);
+  }
+  header strong {
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+  :global([data-review-list] article) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    border-bottom: 1px solid var(--color-rule);
+    padding-block: var(--space-md);
+  }
+  :global([data-review-list] article > div) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  :global([data-review-list] button) {
+    min-height: 2.75rem;
+    border: var(--line) solid var(--color-ink);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--color-paper-2);
+    font-weight: 700;
+  }
+  @media (max-width: 42rem) {
+    :global([data-review-list] article) {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    :global([data-review-list] article > div:last-child) {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+</style>

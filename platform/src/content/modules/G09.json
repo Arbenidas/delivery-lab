@@ -1,0 +1,24 @@
+{
+  "id": "G09",
+  "prefix": "G",
+  "order": 10,
+  "delivery": 1,
+  "slug": "recuperar-diagnosticar-y-versionar",
+  "title": "Recuperar, diagnosticar y versionar",
+  "summary": "Reflog, revert, reset, bisect, worktrees, hooks, firma, SemVer y releases.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G08"
+  ],
+  "lessonIds": [
+    "G09-L01",
+    "G09-L02",
+    "G09-L03"
+  ],
+  "competencies": [
+    "recuperación",
+    "SemVer",
+    "tags"
+  ]
+}

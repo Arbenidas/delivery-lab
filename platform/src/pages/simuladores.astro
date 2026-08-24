@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GitGraphLab from '../components/simulators/GitGraphLab.astro';
+import YamlTreeLab from '../components/simulators/YamlTreeLab.astro';
+import WorkflowDagLab from '../components/simulators/WorkflowDagLab.astro';
+import DockerLayerLab from '../components/simulators/DockerLayerLab.astro';
+import CloudRunRevisionLab from '../components/simulators/CloudRunRevisionLab.astro';
+import ReleaseFlowLab from '../components/simulators/ReleaseFlowLab.astro';
+---
+
+<BaseLayout
+  title="Simuladores — Delivery Lab"
+  description="Modelos visuales deterministas de Git, YAML, workflows, Docker, Cloud Run y releases."
+>
+  <header class="sim-head">
+    <h1>Simula el modelo. Ejecuta la realidad.</h1><p>
+      Estas herramientas no ejecutan Git, Docker ni Cloud Run. Sirven para formular una predicción
+      antes de buscar evidencia real.
+    </p>
+  </header>
+  <div class="sim-list">
+    <GitGraphLab /><YamlTreeLab /><WorkflowDagLab /><DockerLayerLab /><CloudRunRevisionLab
+    /><ReleaseFlowLab />
+  </div>
+</BaseLayout>
+<style>
+  .sim-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .sim-head p {
+    font-size: 1.3rem;
+  }
+  .sim-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xl);
+    padding-bottom: var(--space-3xl);
+  }
+</style>

@@ -1,0 +1,47 @@
+<section class="notes panel" data-notes-board>
+  <header>
+    <span class="mono-label">Notas guardadas</span><strong data-notes-count>0</strong>
+  </header><div data-notes-list><p>Aún no has guardado notas.</p></div>
+</section>
+<script>
+  import { listProgress } from '../lib/progress';
+  const root = document.querySelector<HTMLElement>('[data-notes-board]');
+  if (root) {
+    const rows = (await listProgress()).filter((row) => row.note.trim());
+    root.querySelector('[data-notes-count]')!.textContent = String(rows.length);
+    const list = root.querySelector<HTMLElement>('[data-notes-list]')!;
+    if (rows.length)
+      list.innerHTML = rows
+        .map(
+          (row) =>
+            `<article><strong>${row.id}</strong><p>${row.note.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)}</p><time>${new Date(row.updatedAtUtc).toLocaleString('es-419')}</time></article>`,
+        )
+        .join('');
+  }
+</script>
+<style>
+  .notes {
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-bottom: var(--space-md);
+  }
+  header strong {
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+  :global([data-notes-list] article) {
+    padding-block: var(--space-lg);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  :global([data-notes-list] p) {
+    white-space: pre-wrap;
+  }
+  :global([data-notes-list] time) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+</style>

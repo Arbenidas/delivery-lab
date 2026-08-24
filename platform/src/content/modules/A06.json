@@ -1,0 +1,19 @@
+{
+  "id": "A06",
+  "prefix": "A",
+  "order": 39,
+  "delivery": 3,
+  "slug": "logs-reintentos-y-gh",
+  "title": "Logs, reintentos y gh",
+  "summary": "GitHub Actions: logs, reintentos y gh.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "GitHub Actions",
+    "CI"
+  ]
+}

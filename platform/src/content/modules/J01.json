@@ -1,0 +1,19 @@
+{
+  "id": "J01",
+  "prefix": "J",
+  "order": 14,
+  "delivery": 2,
+  "slug": "tipos-y-control",
+  "title": "Tipos y control",
+  "summary": "Tipos primitivos, referencias y flujo de control.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "tipos Java",
+    "control"
+  ]
+}

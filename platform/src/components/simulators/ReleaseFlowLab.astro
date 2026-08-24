@@ -1,0 +1,92 @@
+<section class="simulator panel" data-release-lab>
+  <header>
+    <span class="mono-label">ReleaseFlowLab</span><h2>Tag, SHA, digest y revisión</h2><p>
+      Un tag nombra un commit. No reemplaza el digest ni crea otra imagen.
+    </p>
+  </header>
+  <div class="identity">
+    <div><span>TAG</span><strong data-tag>—</strong></div><div>
+      <span>SHA</span><strong>a84f2c1</strong>
+    </div><div><span>DIGEST</span><strong>sha256:9d7…</strong></div><div>
+      <span>REVISIÓN</span><strong>api-00017</strong>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" data-release>Crear tag v1.0.0</button><button type="button" data-bad
+      >Intentar reconstruir</button
+    >
+  </div><p data-release-text aria-live="polite">
+    El commit ya fue construido y desplegado por digest.
+  </p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-release-lab]');
+  if (root) {
+    root.querySelector('[data-release]')?.addEventListener('click', () => {
+      root.querySelector('[data-tag]')!.textContent = 'v1.0.0';
+      root.querySelector('[data-release-text]')!.textContent =
+        'Correcto: la release localiza el digest ya asociado con a84f2c1. No reconstruye ni despliega.';
+    });
+    root.querySelector('[data-bad]')?.addEventListener('click', () => {
+      root.querySelector('[data-release-text]')!.textContent =
+        'Rechazado: reconstruir podría producir bytes distintos para el mismo código. La release debe reutilizar el digest.';
+    });
+  }
+</script>
+<style>
+  header,
+  .controls,
+  p {
+    padding: var(--space-lg);
+  }
+  .identity {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-block: var(--line) solid var(--color-ink);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+  }
+  .identity div {
+    display: flex;
+    min-width: 0;
+    min-height: 9rem;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid var(--color-rule);
+    padding: var(--space-lg);
+  }
+  .identity span {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .identity strong {
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+  button {
+    min-height: 3rem;
+    border: var(--line) solid var(--color-ink);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (max-width: 48rem) {
+    .identity {
+      grid-template-columns: 1fr 1fr;
+    }
+    .identity div {
+      min-height: 7rem;
+      border-bottom: 1px solid var(--color-rule);
+    }
+  }
+</style>

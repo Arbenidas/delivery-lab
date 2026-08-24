@@ -1,0 +1,19 @@
+{
+  "id": "C03",
+  "prefix": "C",
+  "order": 46,
+  "delivery": 4,
+  "slug": "artifact-registry",
+  "title": "Artifact Registry",
+  "summary": "Cloud Run: artifact registry.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Cloud Run",
+    "operación"
+  ]
+}

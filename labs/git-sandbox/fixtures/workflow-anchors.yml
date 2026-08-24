@@ -1,0 +1,15 @@
+x-java: &java
+  distribution: temurin
+  java-version: "21"
+
+name: Modelo con alias
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mostrar datos reutilizados
+        env:
+          JAVA_DISTRIBUTION: temurin
+          JAVA_VERSION: "21"
+        run: printf '%s %s\n' "$JAVA_DISTRIBUTION" "$JAVA_VERSION"

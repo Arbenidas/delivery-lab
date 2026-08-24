@@ -1,0 +1,50 @@
+{
+  "name": "delivery-lab-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.13.0",
+  "engines": {
+    "node": "24.16.0",
+    "npm": "11.13.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "content:generate": "node scripts/generate-content.mjs",
+    "check:content": "node scripts/validate-content.mjs",
+    "check": "npm run content:generate && astro check && npm run check:content && eslint . && prettier --check .",
+    "starter:bundle": "node scripts/build-starter.mjs",
+    "build": "npm run content:generate && npm run starter:bundle && npm run check:content && astro check && astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.3",
+    "@fontsource/archivo-black": "5.3.0",
+    "@fontsource/atkinson-hyperlegible": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "astro": "6.4.8",
+    "dexie": "4.4.5"
+  },
+  "devDependencies": {
+    "@types/archiver": "8.0.0",
+    "@astrojs/check": "0.9.10",
+    "@axe-core/playwright": "4.13.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.62.1",
+    "archiver": "8.0.0",
+    "eslint": "10.9.0",
+    "eslint-plugin-astro": "3.1.0",
+    "fake-indexeddb": "6.2.5",
+    "globals": "17.11.0",
+    "pagefind": "1.5.2",
+    "prettier": "3.9.6",
+    "prettier-plugin-astro": "0.14.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.67.0",
+    "vitest": "4.1.11",
+    "yaml": "2.9.0"
+  }
+}

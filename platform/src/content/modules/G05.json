@@ -1,0 +1,23 @@
+{
+  "id": "G05",
+  "prefix": "G",
+  "order": 6,
+  "delivery": 1,
+  "slug": "merge-y-conflictos",
+  "title": "Merge y conflictos",
+  "summary": "Integrar historias y resolver contenido con intención.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G04"
+  ],
+  "lessonIds": [
+    "G05-L01",
+    "G05-L02",
+    "G05-L03"
+  ],
+  "competencies": [
+    "merge",
+    "conflictos"
+  ]
+}

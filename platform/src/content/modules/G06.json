@@ -1,0 +1,24 @@
+{
+  "id": "G06",
+  "prefix": "G",
+  "order": 7,
+  "delivery": 1,
+  "slug": "rebase-cherry-pick-y-stash",
+  "title": "Rebase, cherry-pick y stash",
+  "summary": "Mover o seleccionar trabajo sin confundir historia con archivos.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G05"
+  ],
+  "lessonIds": [
+    "G06-L01",
+    "G06-L02",
+    "G06-L03"
+  ],
+  "competencies": [
+    "rebase",
+    "cherry-pick",
+    "stash"
+  ]
+}

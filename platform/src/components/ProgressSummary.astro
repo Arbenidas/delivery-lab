@@ -1,0 +1,84 @@
+<section class="progress panel" data-progress-summary>
+  <header><span class="mono-label">Progreso local</span><strong data-count>0 / 39</strong></header>
+  <progress class="meter" max="39" value="0" data-meter>0 de 39</progress>
+  <dl>
+    <div><dt>En progreso</dt><dd data-in-progress>0</dd></div><div>
+      <dt>Completadas</dt><dd data-completed>0</dd>
+    </div><div><dt>Retenidas</dt><dd data-retained>0</dd></div>
+  </dl>
+</section>
+<script>
+  import { deriveState, listProgress, onProgressChange } from '../lib/progress';
+  const root = document.querySelector<HTMLElement>('[data-progress-summary]');
+  if (root) {
+    const render = async () => {
+      const rows = await listProgress();
+      const states = rows.map((row) => deriveState(row));
+      const completed = states.filter((state) => state === 'completed').length;
+      const retained = states.filter((state) => state === 'retained').length;
+      const done = completed + retained;
+      root.querySelector('[data-count]')!.textContent = `${done} / 39`;
+      root.querySelector('[data-in-progress]')!.textContent = String(
+        states.filter((state) => state === 'in_progress').length,
+      );
+      root.querySelector('[data-completed]')!.textContent = String(completed);
+      root.querySelector('[data-retained]')!.textContent = String(retained);
+      const meter = root.querySelector<HTMLProgressElement>('[data-meter]')!;
+      meter.value = done;
+      meter.textContent = `${done} de 39`;
+    };
+    await render();
+    onProgressChange(render);
+  }
+</script>
+<style>
+  .progress {
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  header strong {
+    font-family: var(--font-mono);
+  }
+  .meter {
+    display: block;
+    width: 100%;
+    height: 1.5rem;
+    margin-block: var(--space-lg);
+    border: var(--line) solid var(--color-ink);
+    background: var(--color-paper-3);
+    overflow: hidden;
+    appearance: none;
+  }
+  .meter::-webkit-progress-bar {
+    background: var(--color-paper-3);
+  }
+  .meter::-webkit-progress-value {
+    background: var(--color-success);
+  }
+  .meter::-moz-progress-bar {
+    background: var(--color-success);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+  }
+  dl div {
+    border-top: 1px solid var(--color-rule);
+    padding: var(--space-sm);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+  @media (max-width: 32rem) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

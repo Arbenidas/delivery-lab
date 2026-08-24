@@ -1,0 +1,19 @@
+{
+  "id": "C02",
+  "prefix": "C",
+  "order": 45,
+  "delivery": 4,
+  "slug": "apis-iam-y-service-accounts",
+  "title": "APIs, IAM y service accounts",
+  "summary": "Cloud Run: apis, iam y service accounts.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Cloud Run",
+    "operación"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "G04",
+  "prefix": "G",
+  "order": 5,
+  "delivery": 1,
+  "slug": "refs-head-y-ramas",
+  "title": "Refs, HEAD y ramas",
+  "summary": "Entender que una rama es un nombre móvil y HEAD indica qué actualizas.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G03"
+  ],
+  "lessonIds": [
+    "G04-L01",
+    "G04-L02",
+    "G04-L03"
+  ],
+  "competencies": [
+    "ramas",
+    "HEAD"
+  ]
+}

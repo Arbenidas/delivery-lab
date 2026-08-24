@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProgressSummary from '../components/ProgressSummary.astro';
+const first = (await getCollection('lessons')).sort((a, b) =>
+  a.data.id.localeCompare(b.data.id),
+)[0];
+---
+
+<BaseLayout
+  title="Hoy — Delivery Lab"
+  description="La siguiente acción concreta de tu ruta de aprendizaje."
+  ><header class="today-head">
+    <span class="status-chip status-chip--available">Turno actual</span><h1>
+      Una lección. Una evidencia.
+    </h1><p>
+      Si es tu primera visita, prepara el laboratorio. Después completa el modelo mental de O00 sin
+      saltar al comando.
+    </p>
+  </header><div class="today-grid">
+    <article class="panel next">
+      <span class="mono-label">Siguiente acción</span><h2>{first?.data.title}</h2><p>
+        {first?.data.summary}
+      </p><a
+        class="button button--accent"
+        href={first ? `/lecciones/${first.data.slug}/` : '/ruta/'}>Comenzar lección</a
+      ><a href="/inicio/">Necesito preparar el laboratorio</a>
+    </article><ProgressSummary />
+  </div></BaseLayout
+>
+<style>
+  .today-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .today-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+    gap: var(--space-xl);
+  }
+  .next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+  }
+  @media (max-width: 48rem) {
+    .today-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

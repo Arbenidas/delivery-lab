@@ -1,0 +1,122 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LessonWorkspace from '../../components/LessonWorkspace.astro';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  return lessons.map((lesson) => ({ params: { leccion: lesson.data.slug }, props: { lesson } }));
+}
+const { lesson } = Astro.props;
+const { Content } = await render(lesson);
+---
+
+<BaseLayout title={`${lesson.data.title} — Delivery Lab`} description={lesson.data.summary}>
+  <article data-pagefind-body data-pagefind-filter={`module:${lesson.data.moduleId}`}>
+    <header class="lesson-head">
+      <div class="cluster">
+        <a href="/ruta/">Ruta</a><span>/</span><span>{lesson.data.moduleId}</span><span>/</span
+        ><span>{lesson.data.id}</span>
+      </div>
+      <div class="cluster">
+        <span class="status-chip status-chip--available">{lesson.data.id}</span><span
+          class="mono-label">{lesson.data.estimatedMinutes} min</span
+        >
+      </div>
+      <h1>{lesson.data.title}</h1>
+      <p>{lesson.data.summary}</p>
+    </header>
+    <section class="objectives panel">
+      <span class="mono-label">Al terminar podrás</span>
+      <ul>{lesson.data.objectives.map((objective) => <li>{objective}</li>)}</ul>
+    </section>
+    <div class="lesson-layout">
+      <div class="prose"><Content /></div>
+      <aside class="context-panel panel">
+        <span class="mono-label">Fuente oficial</span>
+        {
+          lesson.data.officialRefs.map((ref) => (
+            <a href={ref.url} rel="noreferrer">
+              {ref.label}
+              <small>
+                {ref.kind} · {ref.version}
+              </small>
+            </a>
+          ))
+        }
+        {
+          lesson.data.lab && (
+            <>
+              <>
+                <span class="mono-label">Ejecutar desde</span>
+                <code>{lesson.data.lab.runFrom}</code>
+                <span class="mono-label">Evidencia</span>
+                <ul>
+                  {lesson.data.lab.expectedEvidence.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </>
+            </>
+          )
+        }
+      </aside>
+    </div>
+    <LessonWorkspace lessonId={lesson.data.id} activities={lesson.data.activities} />
+  </article>
+</BaseLayout>
+
+<style>
+  .lesson-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding-block: var(--space-md) var(--space-2xl);
+  }
+  .lesson-head h1 {
+    max-width: 13ch;
+  }
+  .lesson-head > p {
+    max-width: 60ch;
+    font-size: 1.35rem;
+  }
+  .objectives {
+    max-width: 72ch;
+    margin-bottom: var(--space-2xl);
+    padding: var(--space-lg);
+  }
+  .lesson-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.36fr);
+    align-items: start;
+    gap: var(--space-2xl);
+  }
+  .context-panel {
+    position: sticky;
+    top: calc(var(--banner-height) + var(--space-lg));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+  .context-panel a {
+    display: flex;
+    min-height: 3rem;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .context-panel small {
+    display: block;
+    font-family: var(--font-mono);
+  }
+  @media (max-width: 62rem) {
+    .lesson-layout {
+      grid-template-columns: 1fr;
+    }
+    .context-panel {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

@@ -1,0 +1,19 @@
+{
+  "id": "C08",
+  "prefix": "C",
+  "order": 51,
+  "delivery": 4,
+  "slug": "despliegue-continuo",
+  "title": "Despliegue continuo",
+  "summary": "Cloud Run: despliegue continuo.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Cloud Run",
+    "operación"
+  ]
+}

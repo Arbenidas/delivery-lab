@@ -1,0 +1,30 @@
+/* Hallmark · macrostructure: Workbench · F2 sticky-scroll knobs: pinned=left, content=delivery-trace, steps=4
+ * theme: custom · vibe: "industrial control room, warm paper" · paper: oklch(94% 0.018 82) · accent: oklch(87% 0.18 98)
+ * display: Archivo Black · body: Atkinson Hyperlegible · axes: light / display-heavy / chromatic-amber
+ * studied: no · context: user-provided · contrast: pass (40–41) · nav: N3 · footer: Ft4 · slop: pass (42–49) · mobile: pass (34, 49–57)
+ */
+:root {
+  --color-paper: oklch(94% 0.018 82);
+  --color-paper-2: oklch(97% 0.012 82);
+  --color-paper-3: oklch(89% 0.024 82);
+  --color-ink: oklch(18% 0.018 70);
+  --color-ink-2: oklch(34% 0.018 70);
+  --color-muted: oklch(43% 0.018 70);
+  --color-rule: oklch(65% 0.024 82);
+  --color-rule-2: oklch(79% 0.022 82);
+  --color-console: oklch(17% 0.022 145);
+  --color-console-2: oklch(23% 0.024 145);
+  --color-console-ink: oklch(94% 0.035 115);
+  --color-accent: oklch(87% 0.18 98);
+  --color-accent-ink: oklch(18% 0.018 70);
+  --color-incident: oklch(48% 0.17 45);
+  --color-incident-ink: oklch(97% 0.012 82);
+  --color-infra: oklch(47% 0.15 248);
+  --color-infra-ink: oklch(97% 0.012 82);
+  --color-success: oklch(45% 0.13 145);
+  --color-success-ink: oklch(97% 0.012 82);
+  --color-focus: oklch(55% 0.2 248);
+  --font-display: "Archivo Black", sans-serif;
+  --font-body: "Atkinson Hyperlegible", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}

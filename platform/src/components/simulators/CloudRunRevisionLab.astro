@@ -1,0 +1,112 @@
+<section class="simulator panel" data-revision-lab>
+  <header><span class="mono-label">CloudRunRevisionLab</span><h2>Revisiones y tráfico</h2></header>
+  <div class="revision-grid">
+    <div class="revision revision--old">
+      <strong>api-00016</strong><span data-old>100 %</span><code>sha256:aaa…</code>
+    </div><div class="traffic" aria-hidden="true">⇄</div><div class="revision revision--new">
+      <strong>api-00017</strong><span data-new>0 %</span><code>sha256:bbb…</code>
+    </div>
+  </div>
+  <div class="controls">
+    <label
+      >Tráfico a api-00017 <input
+        type="range"
+        min="0"
+        max="100"
+        step="10"
+        value="0"
+        data-traffic
+      /><output data-output>0 %</output></label
+    ><button type="button" data-rollback>Rollback a api-00016</button>
+  </div>
+  <p data-revision-text>
+    Todo el tráfico llega a api-00016. La revisión nueva existe, pero no recibe solicitudes.
+  </p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-revision-lab]');
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-traffic]')!;
+    const update = () => {
+      const next = Number(input.value);
+      root.querySelector('[data-old]')!.textContent = `${100 - next} %`;
+      root.querySelector('[data-new]')!.textContent = `${next} %`;
+      root.querySelector('[data-output]')!.textContent = `${next} %`;
+      root.querySelector('[data-revision-text]')!.textContent =
+        `api-00016 recibe ${100 - next} % y api-00017 recibe ${next} %. El digest de cada revisión no cambia.`;
+    };
+    input.addEventListener('input', update);
+    root.querySelector('[data-rollback]')?.addEventListener('click', () => {
+      input.value = '0';
+      update();
+    });
+    update();
+  }
+</script>
+<style>
+  header,
+  .controls,
+  p {
+    padding: var(--space-lg);
+  }
+  .revision-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-lg);
+    border-block: var(--line) solid var(--color-ink);
+    padding: var(--space-xl);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+  }
+  .revision {
+    display: flex;
+    min-height: 10rem;
+    flex-direction: column;
+    justify-content: space-between;
+    border: var(--line) solid var(--color-console-ink);
+    padding: var(--space-lg);
+  }
+  .revision span {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+  }
+  .traffic {
+    font-size: 2rem;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    font-weight: 700;
+  }
+  button {
+    min-height: 3rem;
+    border: var(--line) solid var(--color-ink);
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 700;
+  }
+  p {
+    margin: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  @media (max-width: 42rem) {
+    .revision-grid {
+      grid-template-columns: 1fr;
+    }
+    .traffic {
+      transform: rotate(90deg);
+      text-align: center;
+    }
+  }
+</style>

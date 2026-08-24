@@ -1,0 +1,206 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DeliveryPipeline from '../components/DeliveryPipeline.astro';
+
+const modules = (await getCollection('modules')).sort((a, b) => a.data.order - b.data.order);
+const available = modules.filter((module) => module.data.status === 'available');
+---
+
+<BaseLayout
+  title="Delivery Lab — Git, Actions y Cloud Run"
+  description="Academia visual y práctica para dominar Git, YAML, Java, Quarkus, Docker, GitHub Actions y Cloud Run."
+>
+  <section class="hero">
+    <div class="hero__copy">
+      <span class="status-chip status-chip--available">Entrega 1 disponible</span>
+      <h1>Del commit a producción, sin pasos mágicos.</h1>
+      <p>
+        Aprende a leer cada estado, ejecutar en un laboratorio real y demostrar por qué una entrega
+        es segura.
+      </p>
+      <div class="cluster">
+        <a class="button button--accent" href="/inicio/">Preparar laboratorio</a>
+        <a class="button button--quiet" href="/ruta/">Ver ruta completa</a>
+      </div>
+    </div>
+    <aside class="hero__brief panel">
+      <span class="mono-label">Estado del sistema</span>
+      <dl>
+        <div><dt>Módulos activos</dt><dd>{available.length}</dd></div>
+        <div><dt>Lecciones activas</dt><dd>{available.length * 3}</dd></div>
+        <div><dt>Cuenta requerida</dt><dd>NO</dd></div>
+        <div><dt>Ejecución fingida</dt><dd>NO</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="pipeline-section">
+    <div class="section-copy">
+      <h2>Una identidad atraviesa toda la entrega.</h2>
+      <p>
+        Aprenderás a distinguir nombres que suelen mezclarse: rama, SHA, tag, imagen, digest y
+        revisión.
+      </p>
+    </div>
+    <DeliveryPipeline />
+  </section>
+
+  <section class="method">
+    <div class="method__copy">
+      <h2>PENSAR antes de automatizar.</h2>
+      <p>
+        Cada módulo contiene un modelo mental, un laboratorio guiado y un incidente. La plataforma
+        guarda tu razonamiento; tu terminal aporta la evidencia.
+      </p>
+      <a class="button button--quiet" href="/metodo/">Conocer el método</a>
+    </div>
+    <ol>
+      {
+        ['Predice', 'Ejecuta', 'Nombra', 'Sustenta', 'Argumenta', 'Recupera'].map((step, index) => (
+          <li>
+            <>
+              <span>0{index + 1}</span>
+              <strong>{step}</strong>
+            </>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <footer class="colophon panel panel--console">
+    <h2>DELIVERY LAB</h2>
+    <p>Contenido estático. Progreso local. Comandos reales. Fuentes oficiales.</p>
+    <div>
+      <a href="/documentacion/">Documentación</a><a href="/ajustes/datos/">Exportar datos</a><a
+        href="https://github.com/Arbenidas/delivery-lab">Repositorio</a
+      >
+    </div>
+  </footer>
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    min-height: calc(800px - var(--space-3xl));
+    grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 0.3fr);
+    align-items: end;
+    gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+  }
+  .hero__copy h1 {
+    max-width: 14ch;
+    font-size: clamp(3.2rem, 5vw, 5.4rem);
+  }
+  .hero__copy p {
+    max-width: 52ch;
+    margin: 0;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+  }
+  .hero__brief {
+    padding: var(--space-lg);
+    transform: rotate(0.7deg);
+  }
+  dl {
+    margin: var(--space-md) 0 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    border-top: 1px solid var(--color-rule);
+    padding-block: var(--space-sm);
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .pipeline-section,
+  .method {
+    padding-block: var(--space-3xl);
+  }
+  .section-copy {
+    margin-bottom: var(--space-xl);
+  }
+  .section-copy p {
+    font-size: 1.2rem;
+  }
+  .method {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .method__copy {
+    position: sticky;
+    top: calc(var(--banner-height) + var(--space-lg));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+  }
+  .method__copy h2 {
+    max-width: 13ch;
+    font-size: clamp(2.4rem, 3.4vw, 3.7rem);
+  }
+  .method ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .method li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: var(--space-md);
+    border-bottom: var(--line) solid var(--color-ink);
+    padding: var(--space-lg);
+    font-size: clamp(1.5rem, 3vw, 2.7rem);
+  }
+  .method li span {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+  .colophon {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.6fr);
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+  }
+  .colophon h2 {
+    font-size: clamp(2.5rem, 7vw, 6rem);
+  }
+  .colophon div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+  @media (max-width: 64rem) {
+    .hero {
+      min-height: auto;
+      grid-template-columns: 1fr;
+      padding-block-end: var(--space-2xl);
+    }
+    .hero__brief {
+      transform: none;
+    }
+  }
+  @media (max-width: 48rem) {
+    .method,
+    .colophon {
+      grid-template-columns: 1fr;
+    }
+    .method__copy {
+      position: static;
+    }
+  }
+</style>

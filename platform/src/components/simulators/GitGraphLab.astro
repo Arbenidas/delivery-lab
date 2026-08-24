@@ -1,0 +1,151 @@
+<section class="simulator panel" data-git-lab>
+  <header>
+    <div><span class="mono-label">GitGraphLab</span><h2>HEAD, ramas y commits</h2></div><output
+      data-status
+      aria-live="polite">HEAD → main → c1</output
+    >
+  </header>
+  <div class="simulator__body">
+    <svg viewBox="0 0 700 260" role="img" aria-labelledby="git-title git-desc">
+      <title id="git-title">Grafo Git interactivo</title><desc id="git-desc"
+        >Commits en main y feature, unidos por sus padres.</desc
+      >
+      <g data-graph></g>
+    </svg>
+    <div class="controls">
+      <button type="button" data-action="commit">Commit en rama actual</button><button
+        type="button"
+        data-action="branch">Crear/cambiar feature</button
+      ><button type="button" data-action="merge">Merge a main</button><button
+        type="button"
+        data-action="reset">Reiniciar modelo</button
+      >
+    </div>
+  </div>
+  <p class="text-alt" data-text-alt>main contiene c1. HEAD apunta a main.</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-git-lab]');
+  if (root) {
+    let nodes = [{ id: 'c1', branch: 'main', parent: '' }];
+    let branch = 'main';
+    const draw = () => {
+      const graph = root.querySelector<SVGGElement>('[data-graph]');
+      if (!graph) return;
+      graph.innerHTML =
+        nodes
+          .map(
+            (node, index) =>
+              `<g transform="translate(${70 + index * 105} ${node.branch === 'main' ? 80 : 180})"><circle r="25"/><text y="5">${node.id}</text><text class="branch" y="-38">${node.branch}</text></g>`,
+          )
+          .join('') +
+        nodes
+          .slice(1)
+          .map(
+            (node, index) =>
+              `<line x1="${70 + index * 105 + 25}" y1="${nodes[index]?.branch === 'main' ? 80 : 180}" x2="${70 + (index + 1) * 105 - 25}" y2="${node.branch === 'main' ? 80 : 180}"/>`,
+          )
+          .join('');
+      const tip = nodes.filter((node) => node.branch === branch).at(-1) ?? nodes.at(-1);
+      root.querySelector('[data-status]')!.textContent = `HEAD → ${branch} → ${tip?.id}`;
+      root.querySelector('[data-text-alt]')!.textContent =
+        `${nodes.map((node) => `${node.id} en ${node.branch}`).join(', ')}. HEAD apunta a ${branch}.`;
+    };
+    root.addEventListener('click', (event) => {
+      const action = (event.target as HTMLElement).dataset.action;
+      if (!action) return;
+      if (action === 'reset') {
+        nodes = [{ id: 'c1', branch: 'main', parent: '' }];
+        branch = 'main';
+      }
+      if (action === 'branch') branch = branch === 'main' ? 'feature' : 'main';
+      if (action === 'commit')
+        nodes.push({ id: `c${nodes.length + 1}`, branch, parent: nodes.at(-1)?.id ?? '' });
+      if (action === 'merge') {
+        branch = 'main';
+        nodes.push({ id: `m${nodes.length + 1}`, branch: 'main', parent: nodes.at(-1)?.id ?? '' });
+      }
+      draw();
+    });
+    draw();
+  }
+</script>
+<style>
+  .simulator {
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+  output {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .simulator__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    border-top: var(--line) solid var(--color-ink);
+  }
+  svg {
+    min-height: 18rem;
+    background: var(--color-console);
+  }
+  :global([data-git-lab] circle) {
+    fill: var(--color-accent);
+    stroke: var(--color-console-ink);
+    stroke-width: 2;
+  }
+  :global([data-git-lab] line) {
+    stroke: var(--color-console-ink);
+    stroke-width: 3;
+  }
+  :global([data-git-lab] text) {
+    fill: var(--color-accent-ink);
+    font-family: var(--font-mono);
+    text-anchor: middle;
+  }
+  :global([data-git-lab] .branch) {
+    fill: var(--color-console-ink);
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    border-left: var(--line) solid var(--color-ink);
+  }
+  button {
+    min-height: 3.5rem;
+    border: 0;
+    border-bottom: 1px solid var(--color-rule);
+    padding: var(--space-sm);
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-weight: 700;
+    text-align: left;
+  }
+  button:active {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .text-alt {
+    margin: 0;
+    border-top: var(--line) solid var(--color-ink);
+    padding: var(--space-md);
+  }
+  @media (max-width: 48rem) {
+    header {
+      align-items: start;
+      flex-direction: column;
+    }
+    .simulator__body {
+      grid-template-columns: 1fr;
+    }
+    .controls {
+      border-left: 0;
+      border-top: var(--line) solid var(--color-ink);
+    }
+  }
+</style>

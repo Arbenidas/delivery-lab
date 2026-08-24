@@ -1,0 +1,19 @@
+{
+  "id": "J02",
+  "prefix": "J",
+  "order": 15,
+  "delivery": 2,
+  "slug": "metodos",
+  "title": "Métodos",
+  "summary": "Firmas, parámetros, retorno y sobrecarga.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "métodos",
+    "contratos"
+  ]
+}

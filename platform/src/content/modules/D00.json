@@ -1,0 +1,19 @@
+{
+  "id": "D00",
+  "prefix": "D",
+  "order": 29,
+  "delivery": 3,
+  "slug": "imagenes-contenedores-y-registros",
+  "title": "Imágenes, contenedores y registros",
+  "summary": "Construcción reproducible: imágenes, contenedores y registros.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Docker",
+    "supply chain"
+  ]
+}

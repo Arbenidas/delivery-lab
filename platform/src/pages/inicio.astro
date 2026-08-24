@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Preparar el laboratorio — Delivery Lab"
+  description="Instala las herramientas, descarga el sandbox y produce tu primera evidencia Git."
+>
+  <article class="onboarding prose">
+    <span class="status-chip status-chip--available">Antes de la primera lección</span>
+    <h1>Prepara una terminal que puedas romper sin miedo.</h1>
+    <p class="lede">
+      El laboratorio vive en tu computadora. La plataforma explica y guarda notas; Git, Java y
+      Docker se ejecutan localmente.
+    </p>
+
+    <section>
+      <h2>1. Comprueba las herramientas</h2>
+      <p>
+        Abre Terminal en macOS, una terminal en Linux o Ubuntu sobre WSL2 en Windows. Ejecuta cada
+        línea por separado:
+      </p>
+      <pre><code>git --version
+node --version
+java --version
+docker --version</code></pre>
+      <p>
+        Para la Entrega 1 solo Git es obligatorio. Node 24 LTS se usa para inspeccionar YAML. Java
+        21 y Docker serán necesarios en entregas posteriores.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Descarga el starter</h2>
+      <p>
+        El ZIP no incluye soluciones ni credenciales. Contiene el sandbox Git, fixtures YAML, la API
+        Quarkus y workflows comentados.
+      </p>
+      <a class="button button--accent" href="/downloads/delivery-lab-starter.zip" download
+        >Descargar starter ZIP</a
+      >
+    </section>
+
+    <section>
+      <h2>3. Descomprime y entra</h2>
+      <pre><code>unzip delivery-lab-starter.zip
+cd delivery-lab-starter/labs/git-sandbox
+./scripts/reset.sh
+cd workspace
+../scripts/status.sh</code></pre>
+      <p>
+        El script muestra cada acción antes de ejecutarla y solo reconstruye la carpeta <code
+          >workspace</code
+        > del sandbox.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Conserva evidencia</h2>
+      <p>
+        Una evidencia puede ser un SHA, un diff, la URL de un run, un digest o una revisión. Nunca
+        pegues tokens, claves o secretos en las notas.
+      </p>
+      <a class="button button--quiet" href="/ruta/operar-con-seguridad/">Abrir O00</a>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .onboarding {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .onboarding > h1 {
+    margin-block: var(--space-lg);
+  }
+  .lede {
+    font-size: 1.35rem;
+  }
+  section {
+    padding-block: var(--space-xl);
+    border-top: var(--line) solid var(--color-ink);
+  }
+</style>

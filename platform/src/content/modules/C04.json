@@ -1,0 +1,19 @@
+{
+  "id": "C04",
+  "prefix": "C",
+  "order": 47,
+  "delivery": 4,
+  "slug": "contrato-de-contenedores",
+  "title": "Contrato de contenedores",
+  "summary": "Cloud Run: contrato de contenedores.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Cloud Run",
+    "operación"
+  ]
+}

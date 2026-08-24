@@ -1,0 +1,19 @@
+{
+  "id": "J08",
+  "prefix": "J",
+  "order": 21,
+  "delivery": 2,
+  "slug": "concurrencia",
+  "title": "Concurrencia",
+  "summary": "Tareas, virtual threads y límites compartidos.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "concurrencia",
+    "virtual threads"
+  ]
+}

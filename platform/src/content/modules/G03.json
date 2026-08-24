@@ -1,0 +1,23 @@
+{
+  "id": "G03",
+  "prefix": "G",
+  "order": 4,
+  "delivery": 1,
+  "slug": "leer-cambios-e-historia",
+  "title": "Leer cambios e historia",
+  "summary": "Diff, log y blame como herramientas de investigación.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G02"
+  ],
+  "lessonIds": [
+    "G03-L01",
+    "G03-L02",
+    "G03-L03"
+  ],
+  "competencies": [
+    "historia",
+    "investigación"
+  ]
+}

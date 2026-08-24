@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NotesBoard from '../components/NotesBoard.astro';
+---
+
+<BaseLayout
+  title="Notas — Delivery Lab"
+  description="Tus notas privadas guardadas en este dispositivo."
+  ><header class="page-head">
+    <h1>Las dudas también son evidencia.</h1><p>
+      Reúne hipótesis, SHA, URLs de runs, digests y revisiones. No guardes secretos.
+    </p>
+  </header><NotesBoard /></BaseLayout
+><style>
+  .page-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .page-head p {
+    font-size: 1.3rem;
+  }
+</style>

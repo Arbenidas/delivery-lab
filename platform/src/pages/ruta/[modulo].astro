@@ -1,0 +1,96 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const modules = await getCollection('modules');
+  return modules
+    .filter((module) => module.data.status === 'available')
+    .map((module) => ({ params: { modulo: module.data.slug }, props: { module } }));
+}
+const { module } = Astro.props;
+const lessons = (await getCollection('lessons'))
+  .filter((lesson) => lesson.data.moduleId === module.data.id)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title={`${module.data.id}: ${module.data.title} — Delivery Lab`}
+  description={module.data.summary}
+>
+  <header class="module-head">
+    <div class="cluster">
+      <span class="status-chip status-chip--available">{module.data.id}</span><span
+        class="mono-label">3 lecciones · {module.data.estimatedHours} h</span
+      >
+    </div>
+    <h1>{module.data.title}</h1>
+    <p>{module.data.summary}</p>
+  </header>
+  <ol class="lesson-list">
+    {
+      lessons.map((lesson, index) => (
+        <li class="panel">
+          <span class="lesson-index">0{index + 1}</span>
+          <div>
+            <>
+              <span class="mono-label">
+                {['Modelo mental', 'Laboratorio guiado', 'Incidente y transferencia'][index]}
+              </span>
+              <h2>{lesson.data.title}</h2>
+              <p>{lesson.data.summary}</p>
+            </>
+          </div>
+          <a class="button button--quiet" href={`/lecciones/${lesson.data.slug}/`}>
+            Abrir lección
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</BaseLayout>
+
+<style>
+  .module-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .module-head p {
+    font-size: 1.35rem;
+  }
+  .lesson-list {
+    display: flex;
+    max-width: none;
+    flex-direction: column;
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0 0 var(--space-3xl);
+    list-style: none;
+  }
+  .lesson-list li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+  }
+  .lesson-index {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+  }
+  .lesson-list h2 {
+    margin-top: var(--space-xs);
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  @media (max-width: 48rem) {
+    .lesson-list li {
+      grid-template-columns: 1fr;
+    }
+    .lesson-index {
+      font-size: 1.5rem;
+    }
+  }
+</style>

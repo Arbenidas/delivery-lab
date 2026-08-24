@@ -1,0 +1,23 @@
+{
+  "id": "G01",
+  "prefix": "G",
+  "order": 2,
+  "delivery": 1,
+  "slug": "snapshots-y-objetos",
+  "title": "Snapshots y objetos",
+  "summary": "Commits como instantáneas conectadas, no como una lista de cambios.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G00"
+  ],
+  "lessonIds": [
+    "G01-L01",
+    "G01-L02",
+    "G01-L03"
+  ],
+  "competencies": [
+    "objetos Git",
+    "snapshots"
+  ]
+}

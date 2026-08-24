@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const sources = [
+  [
+    'Git reference',
+    'https://git-scm.com/docs',
+    'Busca primero el comando; después sintaxis, opciones y ejemplos.',
+  ],
+  ['Pro Git', 'https://git-scm.com/book/es/v2', 'Úsalo para construir modelos y contexto.'],
+  ['YAML 1.2.2', 'https://yaml.org/spec/1.2.2/', 'Distingue sintaxis YAML del esquema de GitHub.'],
+  [
+    'GitHub Actions',
+    'https://docs.github.com/es/actions',
+    'Comprueba evento, contexto, permisos y límites.',
+  ],
+  [
+    'Java 21 API',
+    'https://docs.oracle.com/en/java/javase/21/docs/api/',
+    'Lee tipos, parámetros, retorno y excepciones.',
+  ],
+  [
+    'Quarkus guides',
+    'https://quarkus.io/guides/',
+    'Confirma versión, extensión y modo JVM/native.',
+  ],
+  ['Docker Docs', 'https://docs.docker.com/', 'Relaciona instrucción, contexto, capa y caché.'],
+  [
+    'Cloud Run',
+    'https://cloud.google.com/run/docs',
+    'Comprueba región, identidad, revisión y contrato.',
+  ],
+];
+---
+
+<BaseLayout
+  title="Documentación oficial — Delivery Lab"
+  description="Aprende a leer referencias oficiales de Git, GitHub, Java, Quarkus, Docker y Cloud Run."
+  ><header class="docs-head">
+    <h1>Lee la fuente como una herramienta de diagnóstico.</h1><p>
+      Una página oficial también tiene tipo, versión, alcance y supuestos. No empieces copiando el
+      primer bloque.
+    </p>
+  </header><section class="docs-gym panel">
+    <h2>Docs Gym</h2><ol>
+      <li>Nombra la duda con un término exacto.</li><li>
+        Comprueba producto, versión y plataforma.
+      </li><li>Lee la firma o el esquema de arriba hacia abajo.</li><li>
+        Construye un experimento mínimo.
+      </li><li>Parafrasea la regla y enlaza la sección usada.</li>
+    </ol>
+  </section><div class="source-list">
+    {
+      sources.map(([title, url, copy]) => (
+        <article>
+          <>
+            <h2>{title}</h2>
+            <p>{copy}</p>
+            <a class="button button--quiet" href={url}>
+              Abrir fuente oficial
+            </a>
+          </>
+        </article>
+      ))
+    }
+  </div></BaseLayout
+>
+<style>
+  .docs-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .docs-head p {
+    font-size: 1.3rem;
+  }
+  .docs-gym {
+    padding: var(--space-xl);
+  }
+  .source-list {
+    margin-top: var(--space-3xl);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .source-list article {
+    display: grid;
+    grid-template-columns: minmax(10rem, 0.5fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-lg);
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-block: var(--space-xl);
+  }
+  .source-list h2 {
+    font-size: 1.6rem;
+  }
+  .source-list p {
+    margin: 0;
+  }
+  @media (max-width: 52rem) {
+    .source-list article {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,78 @@
+<section class="simulator panel" data-dag-lab>
+  <header><span class="mono-label">WorkflowDagLab</span><h2>Jobs, needs y concurrencia</h2></header>
+  <div class="dag">
+    <button type="button" data-job="lint">lint <small>sin needs</small></button><span>→</span>
+    <button type="button" data-job="test">test <small>sin needs</small></button><span>↘</span>
+    <button type="button" data-job="image">image <small>needs: [lint, test]</small></button><span
+      >→</span
+    >
+    <button type="button" data-job="deploy">deploy <small>needs: image</small></button>
+  </div>
+  <p data-dag-status aria-live="polite">Selecciona un job para ver cuándo puede comenzar.</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-dag-lab]');
+  if (root) {
+    const deps: Record<string, string[]> = {
+      lint: [],
+      test: [],
+      image: ['lint', 'test'],
+      deploy: ['image'],
+    };
+    root.addEventListener('click', (event) => {
+      const job = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-job]')?.dataset
+        .job;
+      if (!job) return;
+      root.querySelector('[data-dag-status]')!.textContent =
+        (deps[job]?.length ?? 0) > 0
+          ? `${job} espera a ${deps[job]?.join(' y ')}. El orden visual no reemplaza needs.`
+          : `${job} puede iniciar cuando el evento crea el run y existe un runner.`;
+    });
+  }
+</script>
+<style>
+  header {
+    padding: var(--space-lg);
+  }
+  .dag {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-sm);
+    border-block: var(--line) solid var(--color-ink);
+    padding: var(--space-xl);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+  }
+  button {
+    min-height: 6rem;
+    border: var(--line) solid var(--color-console-ink);
+    padding: var(--space-md);
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+    font-weight: 700;
+  }
+  button:focus,
+  button:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  small {
+    display: block;
+    margin-top: var(--space-xs);
+    font-family: var(--font-mono);
+  }
+  p {
+    margin: 0;
+    padding: var(--space-md) var(--space-lg);
+  }
+  @media (max-width: 54rem) {
+    .dag {
+      grid-template-columns: 1fr;
+    }
+    .dag > span {
+      transform: rotate(90deg);
+      text-align: center;
+    }
+  }
+</style>

@@ -1,0 +1,19 @@
+{
+  "id": "D01",
+  "prefix": "D",
+  "order": 30,
+  "delivery": 3,
+  "slug": "dockerfile-contexto-capas-y-cache",
+  "title": "Dockerfile, contexto, capas y caché",
+  "summary": "Construcción reproducible: dockerfile, contexto, capas y caché.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Docker",
+    "supply chain"
+  ]
+}

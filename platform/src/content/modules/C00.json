@@ -1,0 +1,19 @@
+{
+  "id": "C00",
+  "prefix": "C",
+  "order": 43,
+  "delivery": 4,
+  "slug": "cuenta-proyecto-y-presupuesto",
+  "title": "Cuenta, proyecto y presupuesto",
+  "summary": "Cloud Run: cuenta, proyecto y presupuesto.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "Cloud Run",
+    "operación"
+  ]
+}

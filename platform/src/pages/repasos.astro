@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReviewQueue from '../components/ReviewQueue.astro';
+---
+
+<BaseLayout title="Repasos — Delivery Lab" description="Recuperación espaciada a 1, 3, 7 y 21 días."
+  ><header class="page-head">
+    <h1>Recupera la regla sin releer primero.</h1><p>
+      Un acierto avanza a 3, 7 y 21 días. Un fallo repite la etapa mañana.
+    </p>
+  </header><ReviewQueue /></BaseLayout
+><style>
+  .page-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .page-head p {
+    font-size: 1.3rem;
+  }
+</style>

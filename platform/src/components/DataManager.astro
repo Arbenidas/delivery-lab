@@ -1,0 +1,127 @@
+<section class="data-manager panel" data-manager>
+  <header><span class="mono-label">Respaldo local</span><strong>Schema v1</strong></header>
+  <p>
+    Exporta antes de borrar o importar. El archivo no contiene credenciales salvo que tú las hayas
+    escrito en una nota.
+  </p>
+  <div class="cluster">
+    <button class="button button--quiet" type="button" data-export>Exportar JSON</button><label
+      class="button button--quiet"
+      >Seleccionar respaldo<input
+        class="sr-only"
+        type="file"
+        accept="application/json"
+        data-file
+      /></label
+    ><button class="button button--accent" type="button" data-import disabled
+      >Reemplazar con respaldo</button
+    ><button class="button danger" type="button" data-clear>Borrar datos</button>
+  </div>
+  <section class="preview" data-preview hidden>
+    <h3>Previsualización</h3><dl>
+      <div><dt>Lecciones</dt><dd data-lessons>—</dd></div><div>
+        <dt>Exportado</dt><dd data-date>—</dd>
+      </div>
+    </dl>
+  </section>
+  <p data-data-message aria-live="polite"></p>
+</section>
+<script>
+  import { clearProgress, exportProgress, importProgress } from '../lib/progress';
+  const root = document.querySelector<HTMLElement>('[data-manager]');
+  if (root) {
+    let selected = '';
+    const message = root.querySelector<HTMLElement>('[data-data-message]')!;
+    root.querySelector('[data-export]')?.addEventListener('click', async () => {
+      const data = await exportProgress();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `delivery-lab-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      message.textContent = 'Respaldo exportado.';
+    });
+    root
+      .querySelector<HTMLInputElement>('[data-file]')
+      ?.addEventListener('change', async (event) => {
+        const file = (event.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          message.textContent = 'El archivo supera 2 MB.';
+          return;
+        }
+        selected = await file.text();
+        try {
+          const data = JSON.parse(selected);
+          if (
+            data.format !== 'delivery-lab-progress' ||
+            data.schemaVersion !== 1 ||
+            !Array.isArray(data.lessons)
+          )
+            throw new Error();
+          root.querySelector<HTMLElement>('[data-preview]')!.hidden = false;
+          root.querySelector('[data-lessons]')!.textContent = String(data.lessons.length);
+          root.querySelector('[data-date]')!.textContent = new Date(
+            data.exportedAtUtc,
+          ).toLocaleString('es-419');
+          root.querySelector<HTMLButtonElement>('[data-import]')!.disabled = false;
+          message.textContent = 'Revisa la previsualización antes de reemplazar.';
+        } catch {
+          message.textContent = 'El archivo no es un respaldo válido de Delivery Lab.';
+        }
+      });
+    root.querySelector('[data-import]')?.addEventListener('click', async () => {
+      try {
+        const backup = await exportProgress();
+        sessionStorage.setItem('delivery-lab-pre-import-backup', JSON.stringify(backup));
+        await importProgress(selected);
+        message.textContent = 'Importación completada de forma transaccional.';
+      } catch (cause) {
+        message.textContent = cause instanceof Error ? cause.message : 'No se pudo importar.';
+      }
+    });
+    root.querySelector('[data-clear]')?.addEventListener('click', async () => {
+      const backup = await exportProgress();
+      sessionStorage.setItem('delivery-lab-pre-clear-backup', JSON.stringify(backup));
+      await clearProgress();
+      message.textContent =
+        'Datos borrados. Esta pestaña conserva una copia temporal hasta que la cierres.';
+    });
+  }
+</script>
+<style>
+  .data-manager {
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-bottom: var(--space-md);
+  }
+  header strong {
+    font-family: var(--font-mono);
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .danger {
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+  }
+  .preview {
+    margin-top: var(--space-lg);
+    border-top: var(--line) solid var(--color-ink);
+    padding-top: var(--space-lg);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-mono);
+  }
+</style>

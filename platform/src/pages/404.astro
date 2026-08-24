@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Delivery Lab" description="La ruta solicitada no existe."
+  ><section class="not-found">
+    <span class="status-chip status-chip--roadmap">HTTP 404</span><h1>
+      Esta referencia no apunta a ninguna página.
+    </h1><p>
+      Puede que el módulo siga en roadmap o que el enlace haya cambiado. Vuelve a la ruta y
+      selecciona un bloque disponible.
+    </p><a class="button button--accent" href="/ruta/">Volver a la ruta</a>
+  </section></BaseLayout
+><style>
+  .not-found {
+    display: flex;
+    min-height: 70dvh;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-lg);
+  }
+</style>

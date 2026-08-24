@@ -1,0 +1,19 @@
+{
+  "id": "A02",
+  "prefix": "A",
+  "order": 35,
+  "delivery": 3,
+  "slug": "variables-secretos-y-outputs",
+  "title": "Variables, secretos y outputs",
+  "summary": "GitHub Actions: variables, secretos y outputs.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "GitHub Actions",
+    "CI"
+  ]
+}

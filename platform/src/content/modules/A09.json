@@ -1,0 +1,19 @@
+{
+  "id": "A09",
+  "prefix": "A",
+  "order": 42,
+  "delivery": 3,
+  "slug": "ci-de-quarkus",
+  "title": "CI de Quarkus",
+  "summary": "GitHub Actions: ci de quarkus.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "GitHub Actions",
+    "CI"
+  ]
+}

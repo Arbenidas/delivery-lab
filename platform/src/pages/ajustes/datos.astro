@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DataManager from '../../components/DataManager.astro';
+---
+
+<BaseLayout
+  title="Tus datos — Delivery Lab"
+  description="Exporta, importa o borra tu progreso local."
+  ><header class="page-head">
+    <h1>Tus datos no salen del navegador.</h1><p>
+      IndexedDB guarda progreso y notas. Delivery Lab no usa cuenta ni sincronización en nube.
+    </p>
+  </header><DataManager /></BaseLayout
+><style>
+  .page-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .page-head p {
+    font-size: 1.3rem;
+  }
+</style>

@@ -1,0 +1,17 @@
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+platform/.astro/
+platform/dist/
+platform/.pagefind/
+platform/playwright-report/
+platform/test-results/
+platform/coverage/
+platform/public/downloads/
+labs/**/target/
+labs/git-sandbox/workspace/
+*.log
+.env
+.env.*
+!.env.example

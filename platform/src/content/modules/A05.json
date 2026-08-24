@@ -1,0 +1,19 @@
+{
+  "id": "A05",
+  "prefix": "A",
+  "order": 38,
+  "delivery": 3,
+  "slug": "reutilizacion-y-acciones",
+  "title": "Reutilización y acciones",
+  "summary": "GitHub Actions: reutilización y acciones.",
+  "status": "roadmap",
+  "estimatedHours": 4,
+  "prerequisites": [
+    "Y01"
+  ],
+  "lessonIds": [],
+  "competencies": [
+    "GitHub Actions",
+    "CI"
+  ]
+}

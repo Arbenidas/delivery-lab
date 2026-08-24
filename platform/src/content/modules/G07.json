@@ -1,0 +1,23 @@
+{
+  "id": "G07",
+  "prefix": "G",
+  "order": 8,
+  "delivery": 1,
+  "slug": "remotos-y-sincronizacion",
+  "title": "Remotos y sincronización",
+  "summary": "Separar fetch, pull, push y ramas de seguimiento.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "G06"
+  ],
+  "lessonIds": [
+    "G07-L01",
+    "G07-L02",
+    "G07-L03"
+  ],
+  "competencies": [
+    "remotos",
+    "fetch y push"
+  ]
+}

@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Buscar — Delivery Lab"
+  description="Busca conceptos, comandos y lecciones dentro del sitio estático."
+>
+  <header class="search-head">
+    <h1>Busca por concepto, no por recuerdo exacto.</h1><p>
+      Prueba “detached HEAD”, “index”, “needs” o un comando. La búsqueda funciona localmente sobre
+      el sitio generado.
+    </p>
+  </header>
+  <section class="search panel" data-search>
+    <label for="course-search">Buscar en el curso</label>
+    <input
+      id="course-search"
+      type="search"
+      autocomplete="off"
+      placeholder="Ejemplo: git diff --staged"
+      data-search-input
+    />
+    <p data-search-status aria-live="polite">Escribe al menos dos caracteres.</p>
+    <ol data-search-results></ol>
+    <noscript
+      ><p>
+        La búsqueda necesita JavaScript. Puedes recorrer todas las lecciones desde <a href="/ruta/"
+          >la ruta estática</a
+        >.
+      </p></noscript
+    >
+  </section>
+</BaseLayout>
+<script>
+  type Pagefind = {
+    search: (query: string) => Promise<{
+      results: Array<{
+        data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }>;
+      }>;
+    }>;
+  };
+  const root = document.querySelector<HTMLElement>('[data-search]');
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const status = root.querySelector<HTMLElement>('[data-search-status]')!;
+    const list = root.querySelector<HTMLOListElement>('[data-search-results]')!;
+    let pagefind: Pagefind | undefined;
+    const escape = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ??
+          character,
+      );
+    const run = async () => {
+      const query = input.value.trim();
+      if (query.length < 2) {
+        status.textContent = 'Escribe al menos dos caracteres.';
+        list.innerHTML = '';
+        return;
+      }
+      status.textContent = 'Buscando…';
+      try {
+        const pagefindPath = '/pagefind/pagefind.js';
+        const engine = (pagefind ??= (await import(/* @vite-ignore */ pagefindPath)) as Pagefind);
+        const response = await engine.search(query);
+        const results = await Promise.all(response.results.slice(0, 12).map((item) => item.data()));
+        status.textContent = `${response.results.length} resultados.`;
+        list.innerHTML = results
+          .map(
+            (item) =>
+              `<li><a href="${item.url}"><strong>${escape(item.meta.title ?? 'Lección')}</strong><span>${item.excerpt}</span></a></li>`,
+          )
+          .join('');
+      } catch {
+        status.textContent =
+          'La búsqueda estará disponible después de generar el sitio. Usa la ruta mientras trabajas en desarrollo.';
+      }
+    };
+    let timer = 0;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, 220);
+    });
+  }
+</script>
+<style>
+  .search-head {
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .search-head p {
+    font-size: 1.3rem;
+  }
+  .search {
+    padding: var(--space-xl);
+  }
+  label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-weight: 700;
+  }
+  input {
+    width: 100%;
+    min-height: 3.5rem;
+    border: var(--line) solid var(--color-ink);
+    padding: var(--space-md);
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-size: 1.2rem;
+  }
+  ol {
+    display: flex;
+    max-width: none;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+  :global([data-search-results] a) {
+    display: flex;
+    min-height: 4rem;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 1px solid var(--color-rule);
+    padding: var(--space-md);
+    text-decoration: none;
+  }
+  :global([data-search-results] span) {
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,183 @@
+---
+interface Props {
+  pathname: string;
+}
+const { pathname } = Astro.props;
+const links = [
+  ['/', 'Control'],
+  ['/hoy/', 'Hoy'],
+  ['/ruta/', 'Ruta'],
+  ['/simuladores/', 'Simular'],
+  ['/documentacion/', 'Docs'],
+  ['/progreso/', 'Progreso'],
+] as const;
+const active = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+---
+
+<aside class="side-rail" aria-label="Navegación principal">
+  <a class="brand" href="/" aria-label="Delivery Lab, inicio">
+    <span>DELIVERY</span><span>LAB</span><small>CONTROL ROOM / V1</small>
+  </a>
+  <nav>
+    {
+      links.map(([href, label], index) => (
+        <a href={href} aria-current={active(href) ? 'page' : undefined}>
+          <>
+            <span class="nav-index">0{index + 1}</span>
+            <span>{label}</span>
+            <span aria-hidden="true">{active(href) ? '■' : '□'}</span>
+          </>
+        </a>
+      ))
+    }
+  </nav>
+  <div class="rail-status">
+    <span class="mono-label">Entrega activa</span>
+    <strong>Git + YAML</strong>
+    <a href="/buscar/">Buscar en el curso</a>
+    <a href="/ajustes/datos/">Tus datos locales</a>
+  </div>
+</aside>
+
+<header class="mobile-bar">
+  <a class="mobile-brand" href="/">DL / 01</a>
+  <span>Git + YAML</span>
+</header>
+<nav class="bottom-nav" aria-label="Navegación móvil">
+  {
+    links.slice(1, 6).map(([href, label]) => (
+      <a href={href} aria-current={active(href) ? 'page' : undefined}>
+        {label}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .side-rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-sticky-nav);
+    display: flex;
+    width: var(--rail-width);
+    flex-direction: column;
+    border-right: var(--line) solid var(--color-ink);
+    background: var(--color-paper-2);
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-xl) var(--space-lg);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 0.9;
+    text-decoration: none;
+  }
+  .brand span:last-of-type {
+    width: fit-content;
+    margin-top: 0.2rem;
+    padding: 0.08em 0.2em;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .brand small {
+    margin-top: var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+  }
+  nav {
+    border-top: var(--line) solid var(--color-ink);
+  }
+  nav a {
+    display: grid;
+    min-height: 3.5rem;
+    grid-template-columns: 2rem 1fr auto;
+    align-items: center;
+    gap: var(--space-xs);
+    border-bottom: var(--line) solid var(--color-ink);
+    padding: var(--space-sm) var(--space-md);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a[aria-current='page'] {
+    background: var(--color-ink);
+    color: var(--color-paper-2);
+  }
+  .nav-index {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+  .rail-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: auto;
+    padding: var(--space-lg);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .rail-status a {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+  .mobile-bar,
+  .bottom-nav {
+    display: none;
+  }
+  @media (max-width: 64rem) {
+    .side-rail {
+      display: none;
+    }
+    .mobile-bar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: var(--z-sticky-nav);
+      display: flex;
+      height: var(--banner-height);
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--line) solid var(--color-ink);
+      padding-inline: var(--space-md);
+      background: var(--color-paper-2);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .mobile-brand {
+      padding: 0.35rem 0.5rem;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      text-decoration: none;
+    }
+    .bottom-nav {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: var(--z-sticky-nav);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      border-top: var(--line) solid var(--color-ink);
+      background: var(--color-paper-2);
+    }
+    .bottom-nav a {
+      display: flex;
+      min-width: 0;
+      min-height: 4.4rem;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--color-rule);
+      padding: var(--space-xs);
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 2.3vw, 0.78rem);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .bottom-nav a[aria-current='page'] {
+      background: var(--color-ink);
+      color: var(--color-paper-2);
+    }
+  }
+</style>

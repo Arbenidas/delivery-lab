@@ -1,0 +1,90 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ModuleCard from '../../components/ModuleCard.astro';
+const modules = (await getCollection('modules')).sort((a, b) => a.data.order - b.data.order);
+const deliveries = [
+  {
+    id: 1,
+    title: 'Git y YAML',
+    promise: 'Leer repositorios, resolver incidentes y explicar un workflow como árbol.',
+  },
+  {
+    id: 2,
+    title: 'Java y Quarkus',
+    promise: 'Construir una API stateless con Java 21 y Quarkus LTS.',
+  },
+  {
+    id: 3,
+    title: 'Docker y GitHub Actions',
+    promise: 'Crear una imagen reproducible y un CI seguro.',
+  },
+  {
+    id: 4,
+    title: 'Cloud Run y capstone',
+    promise: 'Desplegar por digest, observar revisiones y practicar rollback.',
+  },
+];
+---
+
+<BaseLayout
+  title="Ruta completa — Delivery Lab"
+  description="55 módulos desde Git hasta despliegues seguros en Cloud Run."
+>
+  <header class="route-head">
+    <span class="status-chip status-chip--available">Entrega 1 abierta</span>
+    <h1>Cuatro entregas. Una cadena de evidencia.</h1>
+    <p>
+      Las etapas futuras son visibles para que entiendas el destino, pero solo se pueden abrir
+      cuando sus tres lecciones están terminadas.
+    </p>
+  </header>
+  {
+    deliveries.map((delivery) => (
+      <section class="delivery" id={`entrega-${delivery.id}`}>
+        <header>
+          <>
+            <h2>{delivery.title}</h2>
+            <p>{delivery.promise}</p>
+          </>
+        </header>
+        <div class="module-grid">
+          {modules
+            .filter((module) => module.data.delivery === delivery.id)
+            .map((module) => (
+              <ModuleCard module={module.data} />
+            ))}
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .route-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding-block: var(--space-xl) var(--space-3xl);
+  }
+  .route-head p {
+    font-size: 1.3rem;
+  }
+  .delivery {
+    padding-block: var(--space-3xl);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .delivery > header {
+    max-width: 54rem;
+    margin-bottom: var(--space-xl);
+  }
+  .delivery > header p {
+    font-size: 1.15rem;
+  }
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-lg);
+  }
+</style>
