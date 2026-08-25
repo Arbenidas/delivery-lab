@@ -1,0 +1,137 @@
+<section class="calibration panel" data-calibration>
+  <header>
+    <span class="mono-label">Calibración</span><strong data-calibration-count>0</strong>
+  </header>
+  <p class="calibration__empty" data-calibration-empty>
+    Aparece cuando cierres tu primera lección del Ciclo de Contraste: cruza la confianza que
+    declaraste antes con el veredicto que registraste después.
+  </p>
+  <div data-calibration-body hidden>
+    <table>
+      <caption>Confianza declarada frente al contraste</caption>
+      <thead>
+        <tr>
+          <th scope="col">Confianza</th><th scope="col">Coincide</th><th scope="col">Parcial</th><th
+            scope="col">Me equivoqué</th
+          >
+        </tr>
+      </thead>
+      <tbody data-calibration-rows></tbody>
+    </table>
+    <p class="signal" data-calibration-signal></p>
+    <ul class="lessons" data-calibration-lessons></ul>
+  </div>
+</section>
+<script>
+  import { calibration, listProgress, onProgressChange } from '../lib/progress';
+
+  const root = document.querySelector<HTMLElement>('[data-calibration]');
+  if (root) {
+    const escape = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ??
+          character,
+      );
+    const rowLabels = { low: 'Baja', medium: 'Media', high: 'Alta' } as const;
+    const body = root.querySelector<HTMLElement>('[data-calibration-body]')!;
+    const empty = root.querySelector<HTMLElement>('[data-calibration-empty]')!;
+
+    const render = async () => {
+      const result = calibration(await listProgress());
+      root.querySelector('[data-calibration-count]')!.textContent = String(result.total);
+      body.hidden = result.total === 0;
+      empty.hidden = result.total > 0;
+      if (!result.total) return;
+
+      root.querySelector('[data-calibration-rows]')!.innerHTML = (
+        ['low', 'medium', 'high'] as const
+      )
+        .map((confidence) => {
+          const cells = (['match', 'partial', 'miss'] as const)
+            .map((verdict) => {
+              const value = result.matrix[confidence][verdict];
+              const mark = confidence === 'high' && verdict !== 'match' && value > 0;
+              return `<td${mark ? ' class="mark"' : ''}>${value}</td>`;
+            })
+            .join('');
+          return `<tr><th scope="row">${rowLabels[confidence]}</th>${cells}</tr>`;
+        })
+        .join('');
+
+      // El número que importa no es cuántas acertaste, sino en cuántas
+      // estabas seguro y no acertaste.
+      const signal = root.querySelector<HTMLElement>('[data-calibration-signal]')!;
+      signal.textContent = result.overconfident.length
+        ? `${result.overconfident.length} ${result.overconfident.length === 1 ? 'lección' : 'lecciones'} con confianza alta que no coincidieron. Ahí es donde tu modelo y el contenido divergen sin que lo notes.`
+        : result.underconfident.length
+          ? `Ninguna divergencia con confianza alta. En ${result.underconfident.length} ${result.underconfident.length === 1 ? 'lección sabías' : 'lecciones sabías'} más de lo que creías.`
+          : 'Ninguna divergencia con confianza alta todavía.';
+
+      root.querySelector('[data-calibration-lessons]')!.innerHTML = result.overconfident
+        .map((id) => `<li><code>${escape(id)}</code></li>`)
+        .join('');
+    };
+
+    await render();
+    onProgressChange(render);
+  }
+</script>
+<style>
+  .calibration {
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-bottom: var(--space-md);
+  }
+  header strong {
+    font-family: var(--font-display);
+    font-size: 2rem;
+  }
+  table {
+    width: 100%;
+    margin-top: var(--space-lg);
+    border-collapse: collapse;
+  }
+  caption {
+    padding-bottom: var(--space-sm);
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--color-rule);
+    padding: var(--space-xs) var(--space-sm);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  th[scope='row'],
+  th[scope='col']:first-child {
+    text-align: left;
+  }
+  td.mark {
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+    font-weight: 700;
+  }
+  .signal {
+    max-width: 60ch;
+    margin-top: var(--space-lg);
+    font-weight: 700;
+  }
+  .lessons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0;
+    list-style: none;
+  }
+  .calibration__empty {
+    max-width: 60ch;
+  }
+</style>

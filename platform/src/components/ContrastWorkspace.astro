@@ -1,0 +1,613 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Lesson = Extract<CollectionEntry<'lessons'>['data'], { method: 'contrast' }>;
+interface Props {
+  lesson: Lesson;
+}
+const { lesson } = Astro.props;
+const { commit, core, source, contrast } = lesson;
+
+const confidences = [
+  ['low', 'Baja', 'Estoy adivinando.'],
+  ['medium', 'Media', 'Tengo una razón, no una prueba.'],
+  ['high', 'Alta', 'Apostaría a que es así.'],
+] as const;
+
+const verdicts = [
+  ['match', 'Coincide', 'Dije lo mismo, con otras palabras.'],
+  ['partial', 'Parcial', 'Acerté el resultado y fallé el porqué, o al revés.'],
+  ['miss', 'Me equivoqué', 'Mi modelo predecía otra cosa.'],
+] as const;
+
+const evidenceFields = [
+  ['runUrl', 'URL del run', 'https://github.com/…/actions/runs/…'],
+  ['sha', 'SHA', 'a84f2c1'],
+  ['digest', 'Digest', 'sha256:…'],
+  ['revision', 'Revisión', 'api-00017'],
+] as const;
+const shownEvidence =
+  core.kind === 'proof'
+    ? evidenceFields.filter(([key]) => core.evidence.includes(key as never))
+    : [];
+---
+
+<section class="workspace panel" data-contrast-workspace data-lesson-id={lesson.id}>
+  <header>
+    <span class="mono-label">Ciclo de contraste</span>
+    <span class="workspace__state" data-state>No iniciada</span>
+  </header>
+  <div class="storage-warning" data-storage-warning hidden>
+    <strong>Modo temporal.</strong> IndexedDB no está disponible. Puedes estudiar y exportar mientras
+    esta pestaña siga abierta.
+  </div>
+
+  <article class="block" data-block="compromiso">
+    <div class="block__heading"><span>01</span><h3>Compromiso</h3></div>
+    <p class="question">{commit.keyQuestion}</p>
+    <p class="why">{commit.why}</p>
+    <label for={`${lesson.id}-compromiso`}>Tu respuesta, antes de leer nada más</label>
+    <textarea
+      id={`${lesson.id}-compromiso`}
+      data-answer="compromiso"
+      maxlength="5000"
+      rows="5"
+      placeholder="Qué crees que pasa, y por qué crees que pasa."></textarea>
+    <fieldset class="confidence" data-confidence-group>
+      <legend>¿Qué tan seguro estás?</legend>
+      {
+        confidences.map(([value, label, copy]) => (
+          <label class="choice">
+            <input type="radio" name={`${lesson.id}-confidence`} value={value} data-confidence />
+            <span>
+              <strong>{label}</strong>
+              <small>{copy}</small>
+            </span>
+          </label>
+        ))
+      }
+    </fieldset>
+  </article>
+
+  <article class="block" data-block="nucleo">
+    <div class="block__heading">
+      <span>02</span>
+      <h3>
+        {
+          core.kind === 'discriminate'
+            ? 'Discriminación'
+            : core.kind === 'proof'
+              ? 'Prueba'
+              : 'Diagnóstico'
+        }
+      </h3>
+    </div>
+
+    {
+      core.kind === 'discriminate' && (
+        <>
+          <p class="question">{core.ask}</p>
+          <p class="why">
+            Los dos casos parten del mismo estado. Sólo cambia: <strong>{core.dimension}</strong>.
+          </p>
+          <p class="setup">
+            <span class="mono-label">Estado inicial</span>
+            {core.cases[0]?.setup}
+          </p>
+          <ul class="cases">
+            {core.cases.map((item) => (
+              <li>
+                <code>{item.label}</code>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    {
+      core.kind === 'proof' && (
+        <>
+          <p class="why">
+            Ejecuta desde <code>{core.runFrom}</code>. Compara tu salida real contra la forma
+            descrita: si no se parece, ahí está el aprendizaje.
+          </p>
+          <ol class="steps">
+            {core.steps.map((step) => (
+              <li>
+                <code>{step.command}</code>
+                <p>
+                  <span class="mono-label">Forma esperada</span>
+                  {step.expectedShape}
+                </p>
+                <p>
+                  <span class="mono-label">Demuestra</span>
+                  {step.proves}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </>
+      )
+    }
+
+    {
+      core.kind === 'diagnose' && (
+        <>
+          <p class="question">{core.symptom}</p>
+          <p class="why">No corrijas todavía. Primero observa:</p>
+          <ul class="observe">
+            {core.observeFirst.map((command) => (
+              <li>
+                <code>{command}</code>
+              </li>
+            ))}
+          </ul>
+          <ul class="cases">
+            {core.hypotheses.map((item) => (
+              <li>
+                <strong>{item.claim}</strong>
+                <p>
+                  <span class="mono-label">Prueba más barata</span>
+                  {item.cheapestTest}
+                </p>
+                <p>
+                  <span class="mono-label">Quedaría refutada por</span>
+                  {item.refutedBy}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <label for={`${lesson.id}-nucleo`}>Tu observación y tu evidencia</label>
+    <textarea
+      id={`${lesson.id}-nucleo`}
+      data-answer="nucleo"
+      maxlength="5000"
+      rows="6"
+      placeholder="Qué observaste, pegado tal cual. No lo redondees para que cuadre."></textarea>
+
+    {
+      shownEvidence.length > 0 && (
+        <div class="evidence-grid">
+          {shownEvidence.map(([key, label, placeholder]) => (
+            <label>
+              {label}
+              <input
+                type={key === 'runUrl' ? 'url' : 'text'}
+                data-evidence={key}
+                maxlength="2000"
+                placeholder={placeholder}
+              />
+            </label>
+          ))}
+        </div>
+      )
+    }
+  </article>
+
+  <article class="block" data-block="fuente">
+    <div class="block__heading"><span>03</span><h3>Fuente</h3></div>
+    <p class="question">{source.mustAnswer}</p>
+    <p class="why">
+      Abre <a href={source.ref.url} rel="noreferrer">{source.ref.label}</a> ({source.ref.version}) y
+      busca el término exacto <code>{source.lookupTerm}</code>.
+    </p>
+    <p class="scope"><span class="mono-label">Fuera de alcance</span>{source.outOfScope}</p>
+    <label for={`${lesson.id}-fuente`}
+      >Qué dice la fuente, con tus palabras, y qué sección lo dice</label
+    >
+    <textarea
+      id={`${lesson.id}-fuente`}
+      data-answer="fuente"
+      maxlength="5000"
+      rows="5"
+      placeholder="Parafrasea. Si no puedes parafrasearlo, todavía no lo entendiste."></textarea>
+  </article>
+
+  <article class="block block--contrast" data-block="contraste">
+    <div class="block__heading"><span>04</span><h3>Contraste</h3></div>
+    <p class="why" data-gate-copy>
+      Se abre cuando 01, 02 y 03 tienen texto. Lo que escribiste primero es lo que hace útil esta
+      comparación.
+    </p>
+    <p class="warning" data-early-warning hidden>
+      Todavía no completaste 01–03. Si revelas ahora se registra como revelación anticipada y la
+      comparación pierde valor: ya no sabrás qué pensabas antes.
+    </p>
+    <button class="button button--quiet" type="button" data-reveal>Revelar el contraste</button>
+
+    <div data-revealed hidden>
+      <div class="reference">
+        <span class="mono-label">Respuesta de referencia</span>
+        <p>{contrast.referenceAnswer}</p>
+      </div>
+      <p class="rule"><span class="mono-label">Regla verificable</span>{contrast.rule}</p>
+
+      {
+        core.kind === 'discriminate' && (
+          <ul class="cases cases--resolved">
+            {core.cases.map((item) => (
+              <li>
+                <code>{item.label}</code>
+                <p>{item.outcome}</p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <fieldset class="misconceptions">
+        <legend>Confusiones frecuentes. Marca las que reconozcas en lo que escribiste.</legend>
+        {
+          contrast.misconceptions.map((item) => (
+            <label class="choice choice--block">
+              <input type="checkbox" value={item.id} data-misconception />
+              <span>
+                <strong>{item.claim}</strong>
+                <small>
+                  <em>Por qué es falsa:</em> {item.whyWrong}
+                </small>
+                <small>
+                  <em>Cómo detectarla:</em> {item.tell}
+                </small>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <fieldset class="confidence" data-verdict-group>
+        <legend>¿Cómo se compara tu respuesta de 01 con la referencia?</legend>
+        {
+          verdicts.map(([value, label, copy]) => (
+            <label class="choice">
+              <input type="radio" name={`${lesson.id}-verdict`} value={value} data-verdict />
+              <span>
+                <strong>{label}</strong>
+                <small>{copy}</small>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+
+      <label for={`${lesson.id}-delta`}>¿Qué difirió exactamente?</label>
+      <textarea
+        id={`${lesson.id}-delta`}
+        data-delta
+        maxlength="5000"
+        rows="5"
+        placeholder="No escribas «ya lo sabía». Escribe la frase concreta en la que tu modelo y el contenido no coinciden."
+      ></textarea>
+    </div>
+  </article>
+
+  <label for={`${lesson.id}-note`}>Nota privada de la lección</label>
+  <textarea
+    id={`${lesson.id}-note`}
+    data-note
+    maxlength="10000"
+    rows="4"
+    placeholder="Dudas abiertas, enlaces a runs, cosas que quieres volver a mirar. No guardes secretos."
+  ></textarea>
+
+  <div class="cluster">
+    <button class="button button--quiet" type="button" data-save>Guardar</button>
+    <button class="button button--accent" type="button" data-complete>Cerrar lección</button>
+  </div>
+  <p class="workspace__message" data-message aria-live="polite"></p>
+</section>
+
+<script>
+  import {
+    completeLesson,
+    deriveState,
+    getLesson,
+    saveLesson,
+    type Confidence,
+    type Verdict,
+  } from '../lib/progress';
+
+  const root = document.querySelector<HTMLElement>('[data-contrast-workspace]');
+  if (root) {
+    const id = root.dataset.lessonId ?? '';
+    const answers = [...root.querySelectorAll<HTMLTextAreaElement>('[data-answer]')];
+    const confidence = [...root.querySelectorAll<HTMLInputElement>('[data-confidence]')];
+    const verdict = [...root.querySelectorAll<HTMLInputElement>('[data-verdict]')];
+    const misconceptions = [...root.querySelectorAll<HTMLInputElement>('[data-misconception]')];
+    const evidence = [...root.querySelectorAll<HTMLInputElement>('[data-evidence]')];
+    const delta = root.querySelector<HTMLTextAreaElement>('[data-delta]');
+    const note = root.querySelector<HTMLTextAreaElement>('[data-note]');
+    const message = root.querySelector<HTMLElement>('[data-message]');
+    const state = root.querySelector<HTMLElement>('[data-state]');
+    const revealButton = root.querySelector<HTMLButtonElement>('[data-reveal]');
+    const revealed = root.querySelector<HTMLElement>('[data-revealed]');
+    const earlyWarning = root.querySelector<HTMLElement>('[data-early-warning]');
+    const gateCopy = root.querySelector<HTMLElement>('[data-gate-copy]');
+    const labels = {
+      not_started: 'No iniciada',
+      in_progress: 'En progreso',
+      completed: 'Completada',
+      retained: 'Retenida',
+    };
+
+    // 01–03 completos habilitan el contraste sin fricción; sin ellos, revelar
+    // sigue siendo posible pero queda registrado como anticipado.
+    const ready = () => answers.every((field) => field.value.trim().length > 0);
+    const checked = (fields: HTMLInputElement[]) => fields.find((field) => field.checked)?.value;
+
+    const open = (early: boolean) => {
+      if (revealed) revealed.hidden = false;
+      if (earlyWarning) earlyWarning.hidden = true;
+      if (gateCopy) gateCopy.hidden = true;
+      if (revealButton) revealButton.hidden = true;
+      if (early && message)
+        message.textContent = 'Contraste revelado antes de completar 01–03. Queda registrado.';
+    };
+
+    const refresh = async () => {
+      const progress = await getLesson(id);
+      answers.forEach((field) => {
+        field.value = progress?.answers[field.dataset.answer ?? ''] ?? '';
+      });
+      if (note) note.value = progress?.note ?? '';
+      if (delta) delta.value = progress?.delta ?? '';
+      evidence.forEach((field) => {
+        const key = field.dataset.evidence as keyof NonNullable<typeof progress>['evidence'];
+        field.value = progress?.evidence[key] ?? '';
+      });
+      confidence.forEach((field) => {
+        field.checked = field.value === progress?.confidence;
+      });
+      verdict.forEach((field) => {
+        field.checked = field.value === progress?.verdict;
+      });
+      misconceptions.forEach((field) => {
+        field.checked = progress?.missedMisconceptions.includes(field.value) ?? false;
+      });
+      if (progress?.revealedAtUtc) open(false);
+      if (state) state.textContent = labels[deriveState(progress)];
+      if (revealButton)
+        revealButton.textContent = ready()
+          ? 'Revelar el contraste'
+          : 'Revelar el contraste (01–03 incompletos)';
+    };
+
+    const collect = () => ({
+      answers: Object.fromEntries(
+        answers.map((field) => [field.dataset.answer ?? '', field.value.trim()]),
+      ),
+      note: note?.value.trim() ?? '',
+      delta: delta?.value.trim() ?? '',
+      evidence: Object.fromEntries(
+        evidence
+          .map((field) => [field.dataset.evidence ?? '', field.value.trim()])
+          .filter(([, value]) => value),
+      ),
+      missedMisconceptions: misconceptions
+        .filter((field) => field.checked)
+        .map((field) => field.value),
+      ...(checked(confidence) ? { confidence: checked(confidence) as Confidence } : {}),
+      ...(checked(verdict) ? { verdict: checked(verdict) as Verdict } : {}),
+    });
+
+    answers.forEach((field) =>
+      field.addEventListener('input', () => {
+        if (revealButton && revealed?.hidden)
+          revealButton.textContent = ready()
+            ? 'Revelar el contraste'
+            : 'Revelar el contraste (01–03 incompletos)';
+      }),
+    );
+
+    let confirmedEarly = false;
+    revealButton?.addEventListener('click', async () => {
+      if (!ready() && !confirmedEarly) {
+        confirmedEarly = true;
+        if (earlyWarning) earlyWarning.hidden = false;
+        revealButton.textContent = 'Revelar de todos modos';
+        return;
+      }
+      await saveLesson(id, { ...collect(), revealedAtUtc: new Date().toISOString() });
+      open(!ready());
+    });
+
+    root.querySelector('[data-save]')?.addEventListener('click', async () => {
+      const current = await getLesson(id);
+      await saveLesson(id, { ...collect(), attempts: (current?.attempts ?? 0) + 1 });
+      if (message) message.textContent = 'Guardado en este dispositivo.';
+      await refresh();
+    });
+
+    root.querySelector('[data-complete]')?.addEventListener('click', async () => {
+      await saveLesson(id, collect());
+      try {
+        await completeLesson(id, new Date(), { requireVerdict: true });
+        if (message) message.textContent = 'Lección cerrada. Primer repaso programado para mañana.';
+      } catch (cause) {
+        if (message)
+          message.textContent =
+            cause instanceof Error ? cause.message : 'No se pudo cerrar la lección.';
+      }
+      await refresh();
+    });
+
+    document.addEventListener('delivery-storage-fallback', () => {
+      const warning = root.querySelector<HTMLElement>('[data-storage-warning]');
+      if (warning) warning.hidden = false;
+    });
+    await refresh();
+  }
+</script>
+
+<style>
+  .workspace {
+    margin-top: var(--space-3xl);
+    padding: var(--space-xl);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    border-bottom: var(--line) solid var(--color-ink);
+    padding-bottom: var(--space-md);
+  }
+  .workspace__state {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+  .block {
+    padding-block: var(--space-xl);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .block--contrast {
+    border-bottom: 0;
+  }
+  .block__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+  .block__heading span {
+    font-family: var(--font-mono);
+  }
+  .question {
+    max-width: 60ch;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .why,
+  .scope,
+  .setup,
+  .rule {
+    max-width: 68ch;
+  }
+  .mono-label {
+    display: block;
+  }
+  .cases,
+  .observe,
+  .steps {
+    margin: var(--space-md) 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .cases > li,
+  .steps > li {
+    border-left: var(--line) solid var(--color-ink);
+    margin-bottom: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+  }
+  .observe > li {
+    padding-block: var(--space-xs);
+  }
+  .steps p,
+  .cases p {
+    margin: var(--space-xs) 0 0;
+  }
+  .cases--resolved code {
+    font-weight: 700;
+  }
+  label {
+    display: block;
+    margin-top: var(--space-md);
+    font-weight: 700;
+  }
+  textarea {
+    width: 100%;
+    min-height: 7rem;
+    resize: vertical;
+    border: var(--line) solid var(--color-ink);
+    border-radius: var(--radius);
+    padding: var(--space-md);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  textarea:hover {
+    background: var(--color-paper-3);
+  }
+  input[type='text'],
+  input[type='url'] {
+    width: 100%;
+    min-height: 3rem;
+    border: var(--line) solid var(--color-ink);
+    padding: var(--space-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  fieldset {
+    margin-top: var(--space-lg);
+    border: 1px solid var(--color-rule);
+    padding: var(--space-md);
+  }
+  legend {
+    padding-inline: var(--space-xs);
+    font-weight: 700;
+  }
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+    min-height: 2.75rem;
+    font-weight: 400;
+  }
+  .choice strong {
+    display: block;
+  }
+  .choice small {
+    display: block;
+    max-width: 62ch;
+  }
+  .choice--block {
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+  .reference {
+    margin-block: var(--space-lg);
+    border-left: var(--line) solid var(--color-ink);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--color-paper-2);
+  }
+  .reference p {
+    max-width: 68ch;
+    white-space: pre-line;
+  }
+  .warning {
+    max-width: 68ch;
+    padding: var(--space-md);
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+  }
+  .storage-warning {
+    margin-block: var(--space-md);
+    padding: var(--space-md);
+    background: var(--color-incident);
+    color: var(--color-incident-ink);
+  }
+  .workspace__message {
+    min-height: 1lh;
+    font-weight: 700;
+  }
+  @media (max-width: 42rem) {
+    .workspace {
+      margin-inline: calc(var(--space-md) * -1);
+      padding-inline: var(--space-md);
+      border-inline: 0;
+      box-shadow: none;
+    }
+    .evidence-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

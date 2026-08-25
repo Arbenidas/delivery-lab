@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgressSummary from '../components/ProgressSummary.astro';
 import ReviewQueue from '../components/ReviewQueue.astro';
+import CalibrationPanel from '../components/CalibrationPanel.astro';
 const total = (await getCollection('lessons')).length;
 ---
 
@@ -11,9 +12,12 @@ const total = (await getCollection('lessons')).length;
   description="Estado derivado de tus intentos, completados y repasos locales."
   ><header class="page-head">
     <h1>Tu evidencia, no un porcentaje inventado.</h1><p>
-      El estado se deriva de intentos, finalización y cuatro recuperaciones espaciadas.
+      El estado se deriva de intentos, finalización y cuatro recuperaciones espaciadas. La
+      calibración compara lo que creías saber con lo que resultó ser.
     </p>
-  </header><div class="dashboard"><ProgressSummary total={total} /><ReviewQueue /></div></BaseLayout
+  </header><div class="dashboard">
+    <ProgressSummary total={total} /><ReviewQueue />
+  </div><CalibrationPanel /></BaseLayout
 >
 <style>
   .page-head {

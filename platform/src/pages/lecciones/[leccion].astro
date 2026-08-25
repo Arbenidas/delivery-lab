@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContrastWorkspace from '../../components/ContrastWorkspace.astro';
 import LessonWorkspace from '../../components/LessonWorkspace.astro';
 
 export async function getStaticPaths() {
@@ -8,61 +9,88 @@ export async function getStaticPaths() {
   return lessons.map((lesson) => ({ params: { leccion: lesson.data.slug }, props: { lesson } }));
 }
 const { lesson } = Astro.props;
+const data = lesson.data;
 const { Content } = await render(lesson);
 ---
 
-<BaseLayout title={`${lesson.data.title} — Delivery Lab`} description={lesson.data.summary}>
-  <article data-pagefind-body data-pagefind-filter={`module:${lesson.data.moduleId}`}>
+<BaseLayout title={`${data.title} — Delivery Lab`} description={data.summary}>
+  <article data-pagefind-body data-pagefind-filter={`module:${data.moduleId}`}>
     <header class="lesson-head">
       <div class="cluster">
-        <a href="/ruta/">Ruta</a><span>/</span><span>{lesson.data.moduleId}</span><span>/</span
-        ><span>{lesson.data.id}</span>
-      </div>
-      <div class="cluster">
-        <span class="status-chip status-chip--available">{lesson.data.id}</span><span
-          class="mono-label">{lesson.data.estimatedMinutes} min</span
+        <a href="/ruta/">Ruta</a><span>/</span><span>{data.moduleId}</span><span>/</span><span
+          >{data.id}</span
         >
       </div>
-      <h1>{lesson.data.title}</h1>
-      <p>{lesson.data.summary}</p>
+      <div class="cluster">
+        <span class="status-chip status-chip--available">{data.id}</span><span class="mono-label"
+          >{data.estimatedMinutes} min</span
+        >
+      </div>
+      <h1>{data.title}</h1>
+      <p>{data.summary}</p>
     </header>
     <section class="objectives panel">
       <span class="mono-label">Al terminar podrás</span>
-      <ul>{lesson.data.objectives.map((objective) => <li>{objective}</li>)}</ul>
+      <ul>{data.objectives.map((objective) => <li>{objective}</li>)}</ul>
     </section>
     <div class="lesson-layout">
       <div class="prose"><Content /></div>
       <aside class="context-panel panel">
         <span class="mono-label">Fuente oficial</span>
         {
-          lesson.data.officialRefs.map((ref) => (
-            <a href={ref.url} rel="noreferrer">
-              {ref.label}
-              <small>
-                {ref.kind} · {ref.version}
-              </small>
-            </a>
-          ))
-        }
-        {
-          lesson.data.lab && (
+          data.method === 'contrast' ? (
             <>
-              <>
-                <span class="mono-label">Ejecutar desde</span>
-                <code>{lesson.data.lab.runFrom}</code>
-                <span class="mono-label">Evidencia</span>
-                <ul>
-                  {lesson.data.lab.expectedEvidence.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </>
+              <a href={data.source.ref.url} rel="noreferrer">
+                {data.source.ref.label}
+                <small>
+                  {data.source.ref.kind} · {data.source.ref.version}
+                </small>
+              </a>
+              <span class="mono-label">Busca el término</span>
+              <code>{data.source.lookupTerm}</code>
+              <span class="mono-label">Debe responder</span>
+              <p>{data.source.mustAnswer}</p>
+              {data.core.kind === 'proof' && (
+                <>
+                  <span class="mono-label">Ejecutar desde</span>
+                  <code>{data.core.runFrom}</code>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              {data.officialRefs.map((ref) => (
+                <a href={ref.url} rel="noreferrer">
+                  {ref.label}
+                  <small>
+                    {ref.kind} · {ref.version}
+                  </small>
+                </a>
+              ))}
+              {data.lab && (
+                <>
+                  <span class="mono-label">Ejecutar desde</span>
+                  <code>{data.lab.runFrom}</code>
+                  <span class="mono-label">Evidencia</span>
+                  <ul>
+                    {data.lab.expectedEvidence.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </>
           )
         }
       </aside>
     </div>
-    <LessonWorkspace lessonId={lesson.data.id} activities={lesson.data.activities} />
+    {
+      data.method === 'contrast' ? (
+        <ContrastWorkspace lesson={data} />
+      ) : (
+        <LessonWorkspace lessonId={data.id} activities={data.activities} />
+      )
+    }
   </article>
 </BaseLayout>
 
@@ -109,6 +137,10 @@ const { Content } = await render(lesson);
   .context-panel small {
     display: block;
     font-family: var(--font-mono);
+  }
+  .context-panel p {
+    margin: 0;
+    font-size: 0.95rem;
   }
   @media (max-width: 62rem) {
     .lesson-layout {

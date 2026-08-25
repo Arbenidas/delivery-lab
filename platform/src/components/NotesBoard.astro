@@ -1,31 +1,181 @@
-<section class="notes panel" data-notes-board>
+<section class="notebook panel" data-notebook>
   <header>
-    <span class="mono-label">Notas guardadas</span><strong data-notes-count>0</strong>
-  </header><div data-notes-list><p>Aún no has guardado notas.</p></div>
+    <span class="mono-label">Cuaderno</span><strong data-notebook-count>0</strong>
+  </header>
+  <div class="tools">
+    <label class="tools__search"
+      >Filtrar
+      <input type="search" data-notebook-search placeholder="regla, comando, duda, SHA…" />
+    </label>
+    <button class="button button--quiet" type="button" data-notebook-export>
+      Exportar a Markdown
+    </button>
+  </div>
+  <div data-notebook-list><p>Todavía no has escrito nada en una lección.</p></div>
+  <p class="notebook__message" data-notebook-message aria-live="polite"></p>
 </section>
 <script>
-  import { listProgress } from '../lib/progress';
-  const root = document.querySelector<HTMLElement>('[data-notes-board]');
+  import { listProgress, type LessonProgress } from '../lib/progress';
+
+  interface Entry {
+    title: string;
+    slug: string;
+    moduleId: string;
+    moduleTitle: string;
+    moduleOrder: number;
+    method: 'contrast' | 'legacy';
+    keyQuestion?: string;
+    rule?: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-notebook]');
   if (root) {
-    const rows = (await listProgress()).filter((row) => row.note.trim());
-    root.querySelector('[data-notes-count]')!.textContent = String(rows.length);
-    const list = root.querySelector<HTMLElement>('[data-notes-list]')!;
-    if (rows.length)
-      list.innerHTML = rows
-        .map(
-          (row) =>
-            `<article><strong>${row.id}</strong><p>${row.note.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)}</p><time>${new Date(row.updatedAtUtc).toLocaleString('es-419')}</time></article>`,
-        )
+    const escape = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ??
+          character,
+      );
+    const verdictLabel = { match: 'Coincide', partial: 'Parcial', miss: 'Me equivoqué' };
+    const confidenceLabel = {
+      low: 'Confianza baja',
+      medium: 'Confianza media',
+      high: 'Confianza alta',
+    };
+
+    let index: Record<string, Entry> = {};
+    try {
+      const response = await fetch('/repaso-index.json');
+      if (response.ok) index = await response.json();
+    } catch {
+      index = {};
+    }
+
+    // El cuaderno reúne lo que escribiste tú. La respuesta de referencia vive en
+    // la lección: aquí se enlaza, no se copia.
+    const written = (row: LessonProgress) =>
+      [row.note, row.delta, ...Object.values(row.answers)].some((value) => value?.trim());
+
+    const rows = (await listProgress()).filter(written).sort((left, right) => {
+      const a = index[left.id];
+      const b = index[right.id];
+      return (a?.moduleOrder ?? 0) - (b?.moduleOrder ?? 0) || left.id.localeCompare(right.id);
+    });
+
+    const fields = (row: LessonProgress) => {
+      const entry = index[row.id];
+      return [
+        ['Pregunta clave', entry?.keyQuestion],
+        ['Tu respuesta', row.answers.compromiso],
+        ['Lo que observaste', row.answers.nucleo],
+        ['Lo que dice la fuente', row.answers.fuente],
+        ['Qué difirió', row.delta],
+        ['Regla', entry?.rule],
+        ['Nota', row.note],
+        [
+          'Evidencia',
+          Object.entries(row.evidence)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(' · '),
+        ],
+      ].filter(([, value]) => value?.trim()) as [string, string][];
+    };
+
+    const matches = (row: LessonProgress, query: string) => {
+      if (!query) return true;
+      const entry = index[row.id];
+      return [row.id, entry?.title, entry?.moduleTitle, ...fields(row).map(([, value]) => value)]
+        .join(' ')
+        .toLowerCase()
+        .includes(query);
+    };
+
+    const list = root.querySelector<HTMLElement>('[data-notebook-list]')!;
+    const count = root.querySelector<HTMLElement>('[data-notebook-count]')!;
+
+    const render = (query = '') => {
+      const visible = rows.filter((row) => matches(row, query));
+      count.textContent = String(visible.length);
+      if (!visible.length) {
+        list.innerHTML = query
+          ? '<p>Ningún apunte coincide con ese filtro.</p>'
+          : '<p>Todavía no has escrito nada en una lección.</p>';
+        return;
+      }
+      let currentModule = '';
+      list.innerHTML = visible
+        .map((row) => {
+          const entry = index[row.id];
+          const heading =
+            entry && entry.moduleId !== currentModule
+              ? ((currentModule = entry.moduleId),
+                `<h2>${escape(entry.moduleId)} · ${escape(entry.moduleTitle)}</h2>`)
+              : '';
+          const chips = [
+            row.confidence ? confidenceLabel[row.confidence] : '',
+            row.verdict ? verdictLabel[row.verdict] : '',
+          ]
+            .filter(Boolean)
+            .map((label) => `<span class="chip">${escape(label)}</span>`)
+            .join('');
+          const body = fields(row)
+            .map(([label, value]) => `<dt>${escape(label)}</dt><dd>${escape(value.trim())}</dd>`)
+            .join('');
+          const title = entry
+            ? `<a href="/lecciones/${entry.slug}/">${escape(entry.title)}</a>`
+            : row.id;
+          return `${heading}<article><header><strong>${row.id}</strong>${title}${chips}</header><dl>${body}</dl><time>${new Date(row.updatedAtUtc).toLocaleString('es-419')}</time></article>`;
+        })
         .join('');
+    };
+
+    root
+      .querySelector<HTMLInputElement>('[data-notebook-search]')
+      ?.addEventListener('input', (event) =>
+        render((event.target as HTMLInputElement).value.trim().toLowerCase()),
+      );
+
+    root.querySelector('[data-notebook-export]')?.addEventListener('click', () => {
+      const lines = [`# Cuaderno — Delivery Lab`, ``, `Exportado ${new Date().toISOString()}`, ``];
+      let currentModule = '';
+      for (const row of rows) {
+        const entry = index[row.id];
+        if (entry && entry.moduleId !== currentModule) {
+          currentModule = entry.moduleId;
+          lines.push(`## ${entry.moduleId} · ${entry.moduleTitle}`, ``);
+        }
+        lines.push(`### ${row.id} — ${entry?.title ?? ''}`.trimEnd(), ``);
+        if (row.confidence || row.verdict)
+          lines.push(
+            `- Contraste: ${row.confidence ? confidenceLabel[row.confidence] : 'sin confianza registrada'} → ${row.verdict ? verdictLabel[row.verdict] : 'sin veredicto'}`,
+            ``,
+          );
+        for (const [label, value] of fields(row)) lines.push(`**${label}:** ${value.trim()}`, ``);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `cuaderno-delivery-lab-${new Date().toISOString().slice(0, 10)}.md`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+      const message = root.querySelector<HTMLElement>('[data-notebook-message]');
+      if (message) message.textContent = `Exportadas ${rows.length} lecciones a Markdown.`;
+    });
+
+    render();
   }
 </script>
 <style>
-  .notes {
+  .notebook {
     padding: var(--space-xl);
   }
   header {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
+    gap: var(--space-md);
     border-bottom: var(--line) solid var(--color-ink);
     padding-bottom: var(--space-md);
   }
@@ -33,15 +183,78 @@
     font-family: var(--font-display);
     font-size: 2rem;
   }
-  :global([data-notes-list] article) {
+  .tools {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    padding-block: var(--space-lg);
+  }
+  .tools__search {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: var(--space-xs);
+    font-weight: 700;
+  }
+  .tools input {
+    min-height: 3rem;
+    border: var(--line) solid var(--color-ink);
+    padding: var(--space-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .notebook__message {
+    min-height: 1lh;
+    font-weight: 700;
+  }
+  :global([data-notebook-list] h2) {
+    margin-top: var(--space-2xl);
+    font-size: 1.4rem;
+  }
+  :global([data-notebook-list] article) {
     padding-block: var(--space-lg);
     border-bottom: 1px solid var(--color-rule);
   }
-  :global([data-notes-list] p) {
-    white-space: pre-wrap;
+  :global([data-notebook-list] article > header) {
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    border-bottom: 0;
+    padding-bottom: var(--space-xs);
   }
-  :global([data-notes-list] time) {
+  :global([data-notebook-list] article > header strong) {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  :global([data-notebook-list] .chip) {
+    border: 1px solid var(--color-ink);
+    padding: 0.1rem var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+  :global([data-notebook-list] dl) {
+    display: grid;
+    grid-template-columns: minmax(9rem, 0.28fr) minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-md);
+    margin: var(--space-sm) 0;
+  }
+  :global([data-notebook-list] dt) {
     font-family: var(--font-mono);
     font-size: 0.75rem;
+  }
+  :global([data-notebook-list] dd) {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  :global([data-notebook-list] time) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  @media (max-width: 42rem) {
+    :global([data-notebook-list] dl) {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

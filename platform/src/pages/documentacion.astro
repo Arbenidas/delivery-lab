@@ -41,13 +41,34 @@ const sources = [
       primer bloque.
     </p>
   </header><section class="docs-gym panel">
-    <h2>Docs Gym</h2><ol>
-      <li>Nombra la duda con un término exacto.</li><li>
-        Comprueba producto, versión y plataforma.
-      </li><li>Lee la firma o el esquema de arriba hacia abajo.</li><li>
-        Construye un experimento mínimo.
-      </li><li>Parafrasea la regla y enlaza la sección usada.</li>
+    <h2>Los cinco movimientos del bloque Fuente</h2>
+    <ol>
+      <li>
+        <strong>Nombra el término exacto.</strong> No «cómo funciona el index», sino la palabra que vas
+        a buscar dentro de la página.
+      </li>
+      <li>
+        <strong>Comprueba producto, versión y plataforma.</strong> Una respuesta correcta para otra versión
+        es una respuesta incorrecta.
+      </li>
+      <li>
+        <strong>Lee la firma o el esquema de arriba hacia abajo.</strong> No empieces por el primer bloque
+        de código copiable.
+      </li>
+      <li>
+        <strong>Delimita qué NO cubre la página.</strong> Saber dónde termina el alcance de una fuente
+        evita atribuirle cosas que nunca dijo.
+      </li>
+      <li>
+        <strong>Parafrasea la regla y cita la sección.</strong> Si no puedes parafrasearla en dos frases,
+        todavía no la dominas.
+      </li>
     </ol>
+    <p class="docs-gym__note">
+      Cada lección del <a href="/metodo/">Ciclo de Contraste</a> ya trae el enlace profundo, el término
+      literal y la pregunta que esa página tiene que responder. Esta lista es para cuando la duda es tuya
+      y no viene de una lección.
+    </p>
   </section><div class="source-list">
     {
       sources.map(([title, url, copy]) => (
@@ -73,6 +94,15 @@ const sources = [
   }
   .docs-gym {
     padding: var(--space-xl);
+  }
+  .docs-gym li {
+    max-width: 70ch;
+    margin-bottom: var(--space-sm);
+  }
+  .docs-gym__note {
+    max-width: 70ch;
+    border-top: 1px solid var(--color-rule);
+    padding-top: var(--space-md);
   }
   .source-list {
     margin-top: var(--space-3xl);

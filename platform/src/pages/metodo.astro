@@ -1,50 +1,123 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const steps = [
-  ['Predice', 'Escribe qué esperas que cambie antes de ejecutar.'],
-  ['Ejecuta', 'Haz una acción pequeña en el laboratorio real.'],
-  ['Nombra', 'Identifica la regla o confusión precisa.'],
-  ['Sustenta', 'Busca la firma, el esquema o el contrato oficial.'],
-  ['Argumenta', 'Explica por qué funciona y qué alternativa descartaste.'],
-  ['Recupera', 'Resuelve otra condición sin copiar la secuencia.'],
+
+const blocks = [
+  [
+    'Compromiso',
+    'Una pregunta que puede resultar falsa, respondida antes de leer nada. Registras además qué tan seguro estás.',
+    'Sin una respuesta escrita antes, no hay nada contra qué comparar después. Equivocarte aquí es parte del método, no un accidente.',
+  ],
+  [
+    'Núcleo',
+    'Cambia según la lección: discriminar dos casos casi idénticos, ejecutar y comparar la salida real, o diagnosticar un incidente sin corregirlo todavía.',
+    'Un modelo mental, un laboratorio y un incidente no son el mismo ejercicio. Fingir que sí fue el error del método anterior.',
+  ],
+  [
+    'Fuente',
+    'La página exacta de la documentación oficial, el término literal que debes buscar, la pregunta que esa página tiene que responder y qué queda fuera de su alcance.',
+    'Un enlace a la portada de una documentación no sustenta nada. Si no sabes qué término buscar, no estás leyendo: estás hojeando.',
+  ],
+  [
+    'Contraste',
+    'Se abre cuando los tres anteriores tienen texto. Revela la respuesta de referencia, la regla y las confusiones frecuentes. Marcas si coincidiste y escribes qué difirió.',
+    'Es el único punto donde sabes si lo que investigaste concuerda con lo que el contenido afirma. Todo lo demás existe para que esta comparación signifique algo.',
+  ],
+];
+
+const cores = [
+  [
+    'Discriminación',
+    'modelo',
+    'Dos casos que parten del mismo estado y difieren en una sola dimensión. Una distinción se aprende comparando, no leyendo una definición.',
+  ],
+  [
+    'Prueba',
+    'laboratorio',
+    'Cada comando trae la forma esperada de su salida y qué demuestra. Comparas tu terminal real contra algo concreto.',
+  ],
+  [
+    'Diagnóstico',
+    'incidente',
+    'Hipótesis que compiten, la prueba más barata para cada una y qué evidencia la refutaría. Observar antes de corregir.',
+  ],
 ];
 ---
 
 <BaseLayout
-  title="Método PENSAR — Delivery Lab"
-  description="Método de aprendizaje para delivery basado en predicción, evidencia y recuperación."
-  ><header class="method-head">
-    <h1>No memorices el pipeline. Reconstruye el modelo.</h1><p>
+  title="Ciclo de Contraste — Delivery Lab"
+  description="Método de aprendizaje basado en predecir antes de leer, sustentar en la fuente oficial y contrastar contra una respuesta de referencia."
+>
+  <header class="method-head">
+    <h1>Escribe lo que crees. Después mira si es verdad.</h1>
+    <p>
       El objetivo no es producir YAML de memoria. Es poder diagnosticar por qué una entrega no llegó
-      a producción y demostrarlo.
+      a producción y demostrarlo — y saber, lección a lección, en qué punto tu modelo mental y la
+      realidad dejan de coincidir.
     </p>
-  </header><ol class="steps">
+  </header>
+
+  <ol class="steps">
     {
-      steps.map(([title, copy], index) => (
+      blocks.map(([title, copy, why], index) => (
         <li class="panel">
           <>
             <span>0{index + 1}</span>
             <h2>{title}</h2>
             <p>{copy}</p>
+            <p class="why">{why}</p>
           </>
         </li>
       ))
     }
-  </ol><section class="evidence panel panel--console">
-    <h2>Una afirmación necesita evidencia.</h2><ul>
-      <li>“El código está en main” → SHA y ref.</li><li>
-        “La imagen desplegada es esta” → digest.
-      </li><li>“Producción usa la versión nueva” → revisión y tráfico.</li><li>
-        “El pipeline fue seguro” → permisos, identidad y logs.
-      </li>
+  </ol>
+
+  <section class="cores panel">
+    <h2>El bloque 02 cambia según la lección</h2>
+    <dl>
+      {
+        cores.map(([title, kind, copy]) => (
+          <div>
+            <dt>
+              {title} <span class="mono-label">{kind}</span>
+            </dt>
+            <dd>{copy}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="calibration panel panel--console">
+    <h2>La señal que importa</h2>
+    <p>
+      Cada lección cruza la confianza que declaraste antes con el veredicto que registraste después.
+      El cruce interesante no es cuántas acertaste.
+    </p>
+    <p class="highlight">Confianza alta + me equivoqué.</p>
+    <p>
+      Ahí es donde tu modelo y el contenido divergen sin que lo notes, y por eso el error se repite.
+      Esas lecciones vuelven primero en la cola de repaso, con la confusión concreta en la que
+      caíste.
+    </p>
+  </section>
+
+  <section class="evidence panel panel--console">
+    <h2>Una afirmación necesita evidencia.</h2>
+    <ul>
+      <li>“El código está en main” → SHA y ref.</li>
+      <li>“La imagen desplegada es esta” → digest.</li>
+      <li>“Producción usa la versión nueva” → revisión y tráfico.</li>
+      <li>“El pipeline fue seguro” → permisos, identidad y logs.</li>
     </ul>
-  </section></BaseLayout
->
+  </section>
+</BaseLayout>
+
 <style>
   .method-head {
     padding-block: var(--space-xl) var(--space-3xl);
   }
   .method-head p {
+    max-width: 62ch;
     font-size: 1.3rem;
   }
   .steps {
@@ -62,15 +135,45 @@ const steps = [
     padding: var(--space-xl);
   }
   .steps li > span {
-    grid-row: 1/3;
+    grid-row: 1/4;
     font-family: var(--font-mono);
   }
   .steps p {
     margin: 0;
   }
+  .steps .why {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-rule);
+  }
+  .cores,
+  .calibration,
   .evidence {
     margin-top: var(--space-3xl);
     padding: var(--space-xl);
+  }
+  .cores dl {
+    display: grid;
+    gap: var(--space-lg);
+  }
+  .cores dt {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+  }
+  .cores dt .mono-label {
+    display: inline;
+  }
+  .cores dd {
+    margin: var(--space-xs) 0 0;
+    max-width: 68ch;
+  }
+  .calibration p {
+    max-width: 66ch;
+  }
+  .calibration .highlight {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    font-weight: 700;
   }
   @media (max-width: 48rem) {
     .steps {

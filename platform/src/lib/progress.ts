@@ -2,6 +2,11 @@ import Dexie, { type EntityTable } from 'dexie';
 
 export type ReviewStage = 0 | 1 | 2 | 3 | 4;
 export type LessonState = 'not_started' | 'in_progress' | 'completed' | 'retained';
+export type Confidence = 'low' | 'medium' | 'high';
+export type Verdict = 'match' | 'partial' | 'miss';
+
+export const CONFIDENCES: Confidence[] = ['low', 'medium', 'high'];
+export const VERDICTS: Verdict[] = ['match', 'partial', 'miss'];
 
 export interface LessonProgress {
   id: string;
@@ -10,6 +15,15 @@ export interface LessonProgress {
   hintsViewed: string[];
   note: string;
   evidence: { runUrl?: string; sha?: string; digest?: string; revision?: string };
+  /** 01 · Compromiso: qué tan seguro estabas antes de revelar el contraste. */
+  confidence?: Confidence;
+  /** 04 · Contraste: cómo se comparó tu respuesta con la del contenido. */
+  verdict?: Verdict;
+  /** Qué difirió exactamente. Es la nota que alimenta el cuaderno y el repaso. */
+  delta: string;
+  /** IDs de las confusiones frecuentes en las que caíste. */
+  missedMisconceptions: string[];
+  revealedAtUtc?: string;
   startedAtUtc: string;
   completedAtUtc?: string;
   reviewStage: ReviewStage;
@@ -30,6 +44,20 @@ class ProgressDatabase extends Dexie {
       meta: 'key',
       lessonProgress: 'id, completedAtUtc, reviewDueAtUtc, updatedAtUtc',
     });
+    this.version(2)
+      .stores({
+        meta: 'key',
+        lessonProgress: 'id, completedAtUtc, reviewDueAtUtc, updatedAtUtc, verdict',
+      })
+      .upgrade((transaction) =>
+        transaction
+          .table<LessonProgress>('lessonProgress')
+          .toCollection()
+          .modify((row) => {
+            row.delta ??= '';
+            row.missedMisconceptions ??= [];
+          }),
+      );
   }
 }
 
@@ -58,10 +86,16 @@ function empty(id: string): LessonProgress {
     hintsViewed: [],
     note: '',
     evidence: {},
+    delta: '',
+    missedMisconceptions: [],
     startedAtUtc: utc,
     reviewStage: 0,
     updatedAtUtc: utc,
   };
+}
+
+export function moduleOf(lessonId: string) {
+  return lessonId.split('-')[0] ?? lessonId;
 }
 
 async function db() {
@@ -104,7 +138,17 @@ export async function saveLesson(id: string, update: Partial<LessonProgress>) {
   return next;
 }
 
-export async function completeLesson(id: string, date = new Date()) {
+/**
+ * Una lección del Ciclo de Contraste no se cierra por declaración: se cierra
+ * cuando registraste cómo se comparó tu respuesta con la del contenido.
+ */
+export async function completeLesson(
+  id: string,
+  date = new Date(),
+  { requireVerdict = false }: { requireVerdict?: boolean } = {},
+) {
+  if (requireVerdict && !(await getLesson(id))?.verdict)
+    throw new Error('Registra el contraste antes de cerrar la lección.');
   return saveLesson(id, {
     completedAtUtc: date.toISOString(),
     reviewStage: 0,
@@ -132,6 +176,44 @@ export async function reviewLesson(id: string, correct: boolean, date = new Date
   });
 }
 
+export interface Calibration {
+  total: number;
+  matrix: Record<Confidence, Record<Verdict, number>>;
+  /** Alta confianza y no coincidió: donde tu modelo y el contenido divergen sin que lo notes. */
+  overconfident: string[];
+  /** Baja confianza y coincidió: sabías más de lo que creías. */
+  underconfident: string[];
+  byModule: Record<string, { total: number; overconfident: number; matched: number }>;
+}
+
+export function calibration(rows: LessonProgress[]): Calibration {
+  const matrix = Object.fromEntries(
+    CONFIDENCES.map((confidence) => [
+      confidence,
+      Object.fromEntries(VERDICTS.map((verdict) => [verdict, 0])) as Record<Verdict, number>,
+    ]),
+  ) as Record<Confidence, Record<Verdict, number>>;
+  const overconfident: string[] = [];
+  const underconfident: string[] = [];
+  const byModule: Calibration['byModule'] = {};
+  let total = 0;
+  for (const row of rows) {
+    if (!row.confidence || !row.verdict) continue;
+    total += 1;
+    matrix[row.confidence][row.verdict] += 1;
+    const key = moduleOf(row.id);
+    byModule[key] ??= { total: 0, overconfident: 0, matched: 0 };
+    byModule[key].total += 1;
+    if (row.verdict === 'match') byModule[key].matched += 1;
+    if (row.confidence === 'high' && row.verdict !== 'match') {
+      overconfident.push(row.id);
+      byModule[key].overconfident += 1;
+    }
+    if (row.confidence === 'low' && row.verdict === 'match') underconfident.push(row.id);
+  }
+  return { total, matrix, overconfident, underconfident, byModule };
+}
+
 export async function clearProgress() {
   const store = await db();
   if (store)
@@ -147,9 +229,9 @@ export async function exportProgress() {
   const lessons = await listProgress();
   return {
     format: 'delivery-lab-progress',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAtUtc: now(),
-    contentVersion: '2026.08.1',
+    contentVersion: '2026.08.2',
     meta: { temporary },
     lessons,
   };
@@ -164,11 +246,11 @@ export async function importProgress(raw: string) {
     !('format' in data) ||
     data.format !== 'delivery-lab-progress' ||
     !('schemaVersion' in data) ||
-    data.schemaVersion !== 1 ||
+    (data.schemaVersion !== 1 && data.schemaVersion !== 2) ||
     !('lessons' in data) ||
     !Array.isArray(data.lessons)
   )
-    throw new Error('El respaldo no corresponde a Delivery Lab v1.');
+    throw new Error('El respaldo no corresponde a Delivery Lab v1 ni v2.');
   const lessonPattern =
     /^(O00|G0[0-9]|Y0[0-1]|J0[0-9]|Q0[0-5]|D0[0-3]|A0[0-9]|C(?:0[0-9]|10)|CAP00)-L0[1-3]$/;
   const validDate = (value: unknown) =>
@@ -191,6 +273,7 @@ export async function importProgress(raw: string) {
       !validDate(row.startedAtUtc) ||
       !validDate(row.updatedAtUtc) ||
       (row.completedAtUtc !== undefined && !validDate(row.completedAtUtc)) ||
+      (row.revealedAtUtc !== undefined && !validDate(row.revealedAtUtc)) ||
       (row.reviewDueAtUtc !== undefined && !validDate(row.reviewDueAtUtc))
     )
       throw new Error(`${row.id}: fecha UTC inválida.`);
@@ -207,6 +290,18 @@ export async function importProgress(raw: string) {
     );
     if (!Array.isArray(row.hintsViewed) || row.hintsViewed.some((hint) => typeof hint !== 'string'))
       throw new Error(`${row.id}: pistas inválidas.`);
+    if (row.confidence !== undefined && !CONFIDENCES.includes(row.confidence as Confidence))
+      throw new Error(`${row.id}: confianza inválida.`);
+    if (row.verdict !== undefined && !VERDICTS.includes(row.verdict as Verdict))
+      throw new Error(`${row.id}: veredicto de contraste inválido.`);
+    if (row.delta !== undefined && (typeof row.delta !== 'string' || row.delta.length > 5_000))
+      throw new Error(`${row.id}: el contraste supera el límite permitido.`);
+    if (
+      row.missedMisconceptions !== undefined &&
+      (!Array.isArray(row.missedMisconceptions) ||
+        row.missedMisconceptions.some((value) => !/^[a-z0-9-]{1,80}$/.test(String(value))))
+    )
+      throw new Error(`${row.id}: confusiones registradas inválidas.`);
     const evidenceSource =
       row.evidence && typeof row.evidence === 'object' && !Array.isArray(row.evidence)
         ? (row.evidence as Record<string, unknown>)
@@ -227,6 +322,14 @@ export async function importProgress(raw: string) {
       hintsViewed: row.hintsViewed as string[],
       note: row.note,
       evidence,
+      // Un respaldo v1 no conoce el Ciclo de Contraste: entra con los campos vacíos.
+      ...(row.confidence ? { confidence: row.confidence as Confidence } : {}),
+      ...(row.verdict ? { verdict: row.verdict as Verdict } : {}),
+      delta: typeof row.delta === 'string' ? row.delta : '',
+      missedMisconceptions: Array.isArray(row.missedMisconceptions)
+        ? (row.missedMisconceptions as string[])
+        : [],
+      ...(typeof row.revealedAtUtc === 'string' ? { revealedAtUtc: row.revealedAtUtc } : {}),
       startedAtUtc: row.startedAtUtc as string,
       ...(typeof row.completedAtUtc === 'string' ? { completedAtUtc: row.completedAtUtc } : {}),
       reviewStage: Number(row.reviewStage) as ReviewStage,

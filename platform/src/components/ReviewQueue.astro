@@ -6,8 +6,43 @@
 </section>
 <script>
   import { listProgress, reviewLesson } from '../lib/progress';
+
+  interface ContrastEntry {
+    title: string;
+    slug: string;
+    moduleId: string;
+    method: 'contrast';
+    keyQuestion: string;
+    rule: string;
+    misconceptions: { id: string; claim: string; whyWrong: string }[];
+  }
+  interface LegacyEntry {
+    title: string;
+    slug: string;
+    moduleId: string;
+    method: 'legacy';
+    prompts: string[];
+  }
+  type Entry = ContrastEntry | LegacyEntry;
+
   const root = document.querySelector<HTMLElement>('[data-review-queue]');
   if (root) {
+    const escape = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ??
+          character,
+      );
+
+    let index: Record<string, Entry> = {};
+    try {
+      const response = await fetch('/repaso-index.json');
+      if (response.ok) index = await response.json();
+    } catch {
+      index = {};
+    }
+
     const render = async () => {
       const now = new Date();
       const rows = (await listProgress()).filter(
@@ -19,14 +54,39 @@
       );
       root.querySelector('[data-review-count]')!.textContent = String(rows.length);
       const list = root.querySelector<HTMLElement>('[data-review-list]')!;
-      list.innerHTML = rows.length
-        ? rows
-            .map(
-              (row) =>
-                `<article data-review="${row.id}"><div><strong>${row.id}</strong><span>Etapa ${row.reviewStage + 1} de 4</span></div><div><button type="button" data-result="again">Necesito repetir</button><button type="button" data-result="correct">Lo recuperé</button></div></article>`,
-            )
-            .join('')
-        : '<p>No hay repasos pendientes en este dispositivo.</p>';
+      if (!rows.length) {
+        list.innerHTML = '<p>No hay repasos pendientes en este dispositivo.</p>';
+        return;
+      }
+      list.innerHTML = rows
+        .map((row) => {
+          const entry = index[row.id];
+          // Se pregunta lo que la lección afirma, y se insiste en las
+          // confusiones en las que caíste tú, no en un prompt genérico.
+          const question = entry
+            ? entry.method === 'contrast'
+              ? entry.keyQuestion
+              : (entry.prompts[row.reviewStage % entry.prompts.length] ??
+                entry.prompts[0] ??
+                'Reconstruye de memoria lo que demostraste en esta lección.')
+            : 'Reconstruye de memoria lo que demostraste en esta lección.';
+          const missed =
+            entry?.method === 'contrast'
+              ? entry.misconceptions.filter((item) => row.missedMisconceptions.includes(item.id))
+              : [];
+          const heading = entry ? `${row.id} · ${escape(entry.title)}` : row.id;
+          const link = entry ? `<a href="/lecciones/${entry.slug}/">Abrir la lección</a>` : '';
+          const missedMarkup = missed.length
+            ? `<details><summary>Caíste en ${missed.length === 1 ? 'esta confusión' : `estas ${missed.length} confusiones`}</summary><ul>${missed
+                .map(
+                  (item) =>
+                    `<li><strong>${escape(item.claim)}</strong><span>${escape(item.whyWrong)}</span></li>`,
+                )
+                .join('')}</ul></details>`
+            : '';
+          return `<article data-review="${row.id}"><div class="queue__body"><strong>${heading}</strong><p>${escape(question)}</p><span class="queue__stage">Etapa ${row.reviewStage + 1} de 4</span>${missedMarkup}${link}</div><div class="queue__actions"><button type="button" data-result="again">Necesito repetir</button><button type="button" data-result="correct">Lo recuperé</button></div></article>`;
+        })
+        .join('');
     };
     root.addEventListener('click', async (event) => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-result]');
@@ -54,13 +114,38 @@
   }
   :global([data-review-list] article) {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-md);
+    gap: var(--space-lg);
     border-bottom: 1px solid var(--color-rule);
-    padding-block: var(--space-md);
+    padding-block: var(--space-lg);
   }
-  :global([data-review-list] article > div) {
+  :global(.queue__body) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-width: 62ch;
+  }
+  :global(.queue__body p) {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  :global(.queue__stage) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  :global(.queue__body summary) {
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  :global(.queue__body li) {
+    margin-bottom: var(--space-xs);
+  }
+  :global(.queue__body li span) {
+    display: block;
+  }
+  :global(.queue__actions) {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -71,13 +156,14 @@
     padding: var(--space-xs) var(--space-sm);
     background: var(--color-paper-2);
     font-weight: 700;
+    white-space: nowrap;
   }
   @media (max-width: 42rem) {
     :global([data-review-list] article) {
       align-items: stretch;
       flex-direction: column;
     }
-    :global([data-review-list] article > div:last-child) {
+    :global(.queue__actions) {
       flex-direction: row;
       flex-wrap: wrap;
     }

@@ -33,6 +33,13 @@ test('la portada no tiene violaciones axe', async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
+test('la lección del Ciclo de Contraste no tiene violaciones axe', async ({ page }) => {
+  await page.goto('/lecciones/working-tree-index-y-commit-modelo/');
+  await expect(page.getByRole('button', { name: /Revelar el contraste/ })).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+
 test('busca contenido generado con Pagefind', async ({ page }) => {
   await page.goto('/buscar/');
   await page.getByRole('searchbox').fill('HEAD');

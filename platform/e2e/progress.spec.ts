@@ -82,3 +82,58 @@ test('resuelve un repaso vencido', async ({ page }) => {
   await page.getByRole('button', { name: 'Lo recuperé' }).click();
   await expect(page.locator('[data-review-count]')).toHaveText('0');
 });
+
+const contrastLesson = '/lecciones/working-tree-index-y-commit-modelo/';
+
+test('el contraste se abre tras 01–03, exige veredicto y llega al cuaderno', async ({ page }) => {
+  await page.goto(contrastLesson);
+  await expect(page.locator('[data-revealed]')).toBeHidden();
+
+  const answers = page.locator('[data-answer]');
+  await expect(answers).toHaveCount(3);
+  await answers.nth(0).fill('Creo que el commit guarda timeout_seconds=45, lo último que edité.');
+  await answers.nth(1).fill('En el caso B el archivo queda modificado después de confirmar.');
+  await answers.nth(2).fill('git-add dice que sólo agrega el contenido al momento de ejecutarse.');
+  await page.getByRole('radio', { name: /Alta/ }).check();
+
+  await page.getByRole('button', { name: 'Revelar el contraste' }).click();
+  await expect(page.locator('[data-revealed]')).toBeVisible();
+  await expect(
+    page.getByText('El commit guarda timeout_seconds=20: la versión que tenía el archivo'),
+  ).toBeVisible();
+
+  // Sin veredicto la lección no se cierra: la comparación es el cierre.
+  await page.getByRole('button', { name: 'Cerrar lección' }).click();
+  await expect(page.locator('[data-message]')).toContainText('Registra el contraste');
+  await expect(page.locator('[data-state]')).toHaveText('En progreso');
+
+  await page.getByRole('radio', { name: /Me equivoqué/ }).check();
+  await page.locator('[data-misconception]').first().check();
+  await page.locator('[data-delta]').fill('Creía que commit fotografía el disco.');
+  await page.getByRole('button', { name: 'Cerrar lección' }).click();
+  await expect(page.locator('[data-state]')).toHaveText('Completada');
+
+  await page.reload();
+  await expect(page.locator('[data-revealed]')).toBeVisible();
+  await expect(page.locator('[data-delta]')).toHaveValue('Creía que commit fotografía el disco.');
+
+  await page.goto('/notas/');
+  await expect(page.getByText('Creía que commit fotografía el disco.')).toBeVisible();
+
+  await page.goto('/progreso/');
+  await expect(page.locator('[data-calibration-signal]')).toContainText('confianza alta');
+});
+
+test('revelar sin completar 01–03 avisa antes y queda registrado', async ({ page }) => {
+  await page.goto(contrastLesson);
+  const reveal = page.getByRole('button', { name: /Revelar el contraste/ });
+  await expect(reveal).toBeVisible();
+  await reveal.click();
+  await expect(page.locator('[data-early-warning]')).toBeVisible();
+  await expect(page.locator('[data-revealed]')).toBeHidden();
+  await page.getByRole('button', { name: 'Revelar de todos modos' }).click();
+  await expect(page.locator('[data-revealed]')).toBeVisible();
+  await expect(page.locator('[data-message]')).toContainText(
+    'Contraste revelado antes de completar 01–03',
+  );
+});

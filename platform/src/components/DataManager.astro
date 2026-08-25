@@ -56,7 +56,7 @@
           const data = JSON.parse(selected);
           if (
             data.format !== 'delivery-lab-progress' ||
-            data.schemaVersion !== 1 ||
+            (data.schemaVersion !== 1 && data.schemaVersion !== 2) ||
             !Array.isArray(data.lessons)
           )
             throw new Error();

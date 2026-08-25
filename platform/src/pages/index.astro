@@ -48,16 +48,17 @@ const available = modules.filter((module) => module.data.status === 'available')
 
   <section class="method">
     <div class="method__copy">
-      <h2>PENSAR antes de automatizar.</h2>
+      <h2>Primero escribe lo que crees.</h2>
       <p>
-        Cada módulo contiene un modelo mental, un laboratorio guiado y un incidente. La plataforma
-        guarda tu razonamiento; tu terminal aporta la evidencia.
+        Cada módulo contiene un modelo mental, un laboratorio guiado y un incidente. Respondes antes
+        de leer, sustentas en la documentación oficial y recién entonces se revela la respuesta de
+        referencia: así sabes exactamente dónde tu modelo y el contenido no coinciden.
       </p>
       <a class="button button--quiet" href="/metodo/">Conocer el método</a>
     </div>
     <ol>
       {
-        ['Predice', 'Ejecuta', 'Nombra', 'Sustenta', 'Argumenta', 'Recupera'].map((step, index) => (
+        ['Compromiso', 'Núcleo', 'Fuente', 'Contraste'].map((step, index) => (
           <li>
             <>
               <span>0{index + 1}</span>
