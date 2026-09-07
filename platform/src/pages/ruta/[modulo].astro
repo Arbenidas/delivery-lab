@@ -8,42 +8,116 @@ export async function getStaticPaths() {
     .filter((module) => module.data.status === 'available')
     .map((module) => ({ params: { modulo: module.data.slug }, props: { module } }));
 }
+
 const { module } = Astro.props;
 const lessons = (await getCollection('lessons'))
   .filter((lesson) => lesson.data.moduleId === module.data.id)
   .sort((a, b) => a.data.order - b.data.order);
+
+const phaseTitles = [
+  'Fase 1 · Modelo Mental y Conceptos',
+  'Fase 2 · Laboratorio Práctico Guiado',
+  'Fase 3 · Incidente Real en Producción',
+];
+
+const phaseDescs = [
+  'Aprende la teoría, comprende el porqué de las decisiones técnicas y experimenta con simuladores visuales.',
+  'Aplica los conceptos paso a paso con código, aserciones o configuraciones reproducibles.',
+  'Diagnostica y soluciona un fallo crítico de producción, consolidando tu criterio técnico.',
+];
 ---
 
 <BaseLayout
   title={`${module.data.id}: ${module.data.title} — Delivery Lab`}
   description={module.data.summary}
 >
+  <nav class="module-breadcrumbs" aria-label="Migas de pan">
+    <a href="/ruta/">Rutas de Aprendizaje</a>
+    <span class="sep">/</span>
+    <span class="current">{module.data.id}</span>
+  </nav>
+
   <header class="module-head">
     <div class="cluster">
-      <span class="status-chip status-chip--available">{module.data.id}</span><span
-        class="mono-label">3 lecciones · {module.data.estimatedHours} h</span
-      >
+      <span class="status-chip status-chip--available">{module.data.id}</span>
+      <span class="mono-label">📚 3 lecciones guiadas</span>
+      <span class="mono-label">⏱️ {module.data.estimatedHours} horas estimadas</span>
     </div>
     <h1>{module.data.title}</h1>
-    <p>{module.data.summary}</p>
+    <p class="module-summary">{module.data.summary}</p>
   </header>
+
+  <section class="module-overview panel">
+    <div class="overview-col">
+      <span class="mono-label">Competencias que desarrollarás</span>
+      <ul class="competencies-list">
+        {
+          module.data.competencies.map((comp: string) => (
+            <li>
+              <span class="check">✓</span>
+              <span>{comp}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="overview-col">
+      <span class="mono-label">Prerrequisitos recomendados</span>
+      {
+        module.data.prerequisites && module.data.prerequisites.length > 0 ? (
+          <ul class="prereq-list">
+            {module.data.prerequisites.map((p: string) => (
+              <li>
+                <code>{p}</code>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="no-prereq">Ninguno. Módulo introductorio abierto para todos los niveles.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="methodology-banner">
+    <span class="mono-label">Estructura pedagógica del módulo</span>
+    <p>
+      Cada módulo de Delivery Lab avanza en 3 fases: comprende el modelo mental en la lección 1,
+      aplica en el laboratorio de la lección 2, y resuelve un incidente de producción en la lección
+      3.
+    </p>
+  </div>
+
   <ol class="lesson-list">
     {
       lessons.map((lesson, index) => (
-        <li class="panel">
-          <span class="lesson-index">0{index + 1}</span>
-          <div>
-            <>
-              <span class="mono-label">
-                {['Modelo mental', 'Laboratorio guiado', 'Incidente y transferencia'][index]}
-              </span>
-              <h2>{lesson.data.title}</h2>
-              <p>{lesson.data.summary}</p>
-            </>
+        <li class="panel lesson-card">
+          <div class="lesson-index-badge">0{index + 1}</div>
+          <div class="lesson-info">
+            <span class="phase-tag mono-label">{phaseTitles[index]}</span>
+            <h2>{lesson.data.title}</h2>
+            <p class="lesson-card-summary">{lesson.data.summary}</p>
+            <p class="phase-desc">
+              <small>{phaseDescs[index]}</small>
+            </p>
+
+            {lesson.data.objectives && lesson.data.objectives.length > 0 && (
+              <div class="lesson-objectives-preview">
+                <span class="mono-label">Puntos clave:</span>
+                <ul>
+                  {lesson.data.objectives.slice(0, 2).map((obj: string) => (
+                    <li>• {obj}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
-          <a class="button button--quiet" href={`/lecciones/${lesson.data.slug}/`}>
-            Abrir lección
-          </a>
+          <div class="lesson-action">
+            <span class="time-tag mono-label">⏱️ {lesson.data.estimatedMinutes} min</span>
+            <a class="button button--accent start-btn" href={`/lecciones/${lesson.data.slug}/`}>
+              Comenzar lección ➔
+            </a>
+          </div>
         </li>
       ))
     }
@@ -51,46 +125,219 @@ const lessons = (await getCollection('lessons'))
 </BaseLayout>
 
 <style>
+  .module-breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.88rem;
+    font-family: var(--font-mono);
+    padding-top: var(--space-lg);
+    color: var(--color-ink-muted, inherit);
+  }
+  .module-breadcrumbs a {
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+  .module-breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+  .module-breadcrumbs .sep {
+    opacity: 0.5;
+  }
+  .module-breadcrumbs .current {
+    font-weight: bold;
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+
   .module-head {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-lg);
-    padding-block: var(--space-xl) var(--space-3xl);
+    gap: var(--space-md);
+    padding-block: var(--space-md) var(--space-xl);
   }
-  .module-head p {
-    font-size: 1.35rem;
+  .module-head h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
   }
+  .module-summary {
+    font-size: 1.3rem;
+    line-height: 1.5;
+    max-width: 65ch;
+    margin: 0;
+  }
+
+  .module-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xl);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    background: var(--color-paper-2);
+    border: var(--line) solid var(--color-ink);
+  }
+  .overview-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .competencies-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-xs) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .competencies-list li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-xs);
+    font-size: 1rem;
+  }
+  .competencies-list .check {
+    color: #10b981;
+    font-weight: bold;
+  }
+  .prereq-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-xs) 0 0;
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+  }
+  .prereq-list code {
+    background: var(--color-paper);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 3px;
+    font-size: 0.85rem;
+  }
+  .no-prereq {
+    font-size: 0.92rem;
+    color: var(--color-ink-muted, inherit);
+    margin: var(--space-xs) 0 0;
+  }
+
+  .methodology-banner {
+    background: var(--color-paper);
+    border-left: 4px solid var(--color-accent);
+    padding: var(--space-md) var(--space-lg);
+    margin-bottom: var(--space-xl);
+  }
+  .methodology-banner p {
+    margin: var(--space-xs) 0 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
   .lesson-list {
     display: flex;
-    max-width: none;
     flex-direction: column;
     gap: var(--space-lg);
     margin: 0;
     padding: 0 0 var(--space-3xl);
     list-style: none;
   }
-  .lesson-list li {
+  .lesson-card {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-lg);
+    gap: var(--space-xl);
     padding: var(--space-xl);
+    background: var(--color-paper);
+    border: var(--line) solid var(--color-ink);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
   }
-  .lesson-index {
+  .lesson-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  }
+  .lesson-index-badge {
     font-family: var(--font-display);
-    font-size: 2.8rem;
+    font-size: 2.2rem;
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    width: 3.5rem;
+    height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
   }
-  .lesson-list h2 {
+  .lesson-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .phase-tag {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #0369a1;
+  }
+  .lesson-info h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+  }
+  .lesson-card-summary {
+    font-size: 1.05rem;
+    line-height: 1.45;
+    margin: 0;
+  }
+  .phase-desc {
+    margin: 0;
+    color: var(--color-ink-muted, inherit);
+  }
+  .lesson-objectives-preview {
     margin-top: var(--space-xs);
-    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: 0.85rem;
   }
-  @media (max-width: 48rem) {
-    .lesson-list li {
+  .lesson-objectives-preview ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.2rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--color-ink-muted, inherit);
+  }
+  .lesson-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-sm);
+  }
+  .time-tag {
+    font-size: 0.82rem;
+  }
+  .start-btn {
+    white-space: nowrap;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 50rem) {
+    .module-overview {
       grid-template-columns: 1fr;
     }
-    .lesson-index {
-      font-size: 1.5rem;
+    .lesson-card {
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+    }
+    .lesson-action {
+      align-items: flex-start;
+      flex-direction: row;
+      justify-content: space-between;
+      width: 100%;
+      border-top: 1px solid var(--color-rule);
+      padding-top: var(--space-sm);
     }
   }
 </style>

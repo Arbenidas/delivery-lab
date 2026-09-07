@@ -10,5 +10,8 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') })],
   markdown: { syntaxHighlight: 'shiki' },
-  vite: { build: { assetsInlineLimit: 0 } },
+  vite: {
+    build: { assetsInlineLimit: 0 },
+    server: { allowedHosts: true },
+  },
 });

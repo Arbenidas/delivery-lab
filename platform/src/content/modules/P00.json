@@ -1,0 +1,23 @@
+{
+  "id": "P00",
+  "prefix": "P",
+  "order": 31,
+  "delivery": 2,
+  "slug": "protocolo-http-a-fondo",
+  "title": "Protocolo HTTP a fondo",
+  "summary": "Métodos, cabeceras, códigos de estado y el ciclo de petición-respuesta.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "Q05"
+  ],
+  "lessonIds": [
+    "P00-L01",
+    "P00-L02",
+    "P00-L03"
+  ],
+  "competencies": [
+    "protocolo HTTP",
+    "APIs REST"
+  ]
+}

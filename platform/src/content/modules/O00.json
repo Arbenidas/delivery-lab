@@ -1,14 +1,16 @@
 {
   "id": "O00",
   "prefix": "O",
-  "order": 0,
+  "order": 2,
   "delivery": 1,
   "slug": "operar-con-seguridad",
   "title": "Operar con seguridad",
   "summary": "Terminal, archivos, ayuda y evidencia antes de modificar un repositorio.",
   "status": "available",
   "estimatedHours": 3,
-  "prerequisites": [],
+  "prerequisites": [
+    "F01"
+  ],
   "lessonIds": [
     "O00-L01",
     "O00-L02",

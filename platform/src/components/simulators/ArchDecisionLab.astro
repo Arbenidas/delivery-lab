@@ -1,0 +1,593 @@
+---
+interface Props {
+  fixture?: string;
+}
+const { fixture = 'general' } = Astro.props;
+---
+
+<section class="simulator panel" data-arch-lab data-fixture={fixture}>
+  <header class="arch-head">
+    <div>
+      <span class="mono-label">Simulador Interactivo</span>
+      <h2>Lienzo de Decisiones Arquitectónicas</h2>
+    </div>
+    <output data-arch-verdict class="status-pill status-pill--info">Explora tu arquitectura</output>
+  </header>
+  <p class="sim-desc">
+    Toda arquitectura es una serie de compromisos (trade-offs). Modifica las dimensiones clave o
+    selecciona un preset para observar cómo cambia la topología del sistema, la latencia de red y la
+    complejidad operativa.
+  </p>
+
+  <div class="preset-bar">
+    <span class="mono-label">Escenarios comunes:</span>
+    <button type="button" class="button button--quiet preset-btn" data-preset="startup"
+      >🚀 Startup / MVP (Recomendado)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="microservices"
+      >🏢 Microservicios con Eventos</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="antipattern"
+      >⚠️ Antipatrón: Monolito Distribuido</button
+    >
+  </div>
+
+  <div class="arch-workbench">
+    <div class="arch-controls">
+      <div class="control-group">
+        <label for="arch-style" class="control-label">
+          <strong>1. Estilo de Despliegue</strong>
+          <small>Cómo empaquetas y distribuyes tu software</small>
+        </label>
+        <select id="arch-style" data-arch-style>
+          <option value="modular-monolith" selected
+            >Monolito Modular (Despliegue único en Cloud Run)</option
+          >
+          <option value="microservices">Microservicios (4+ contenedores independientes)</option>
+          <option value="serverless-functions"
+            >Funciones Serverless (Granularidad por endpoint)</option
+          >
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="arch-db" class="control-label">
+          <strong>2. Modelo de Persistencia</strong>
+          <small>Dónde y cómo guardas los datos del negocio</small>
+        </label>
+        <select id="arch-db" data-arch-db>
+          <option value="relational-sql" selected
+            >PostgreSQL (Base de datos relacional con ACID)</option
+          >
+          <option value="document-nosql"
+            >Documentos NoSQL (Esquema flexible, consistencia eventual)</option
+          >
+          <option value="distributed-db">Bases de datos segregadas por cada servicio</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="arch-comm" class="control-label">
+          <strong>3. Comunicación entre Módulos</strong>
+          <small>Cómo intercambian información las distintas partes</small>
+        </label>
+        <select id="arch-comm" data-arch-comm>
+          <option value="in-memory" selected>Llamadas internas en memoria (0ms salto de red)</option
+          >
+          <option value="sync-http">HTTP / REST síncrono (Encadenado en cascada)</option>
+          <option value="async-events">Event-Driven Asíncrono (Colas / Pub-Sub)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="arch-visualization">
+      <div class="panel-header">
+        <span class="mono-label">Topología Visual del Sistema</span>
+      </div>
+      <div class="canvas-container" data-canvas-container>
+        <svg
+          viewBox="0 0 600 240"
+          class="arch-svg"
+          data-arch-svg
+          role="img"
+          aria-label="Diagrama de topología arquitectónica"
+        >
+          <g data-topo-layer></g>
+        </svg>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-title">Complejidad Operativa</span>
+          <div class="bar-container"><div class="bar" data-bar-ops></div></div>
+          <span class="metric-value" data-val-ops>Baja</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-title">Latencia Estimada</span>
+          <div class="bar-container"><div class="bar" data-bar-lat></div></div>
+          <span class="metric-value" data-val-lat>Mínima (&lt; 10ms)</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-title">Resiliencia a Fallos</span>
+          <div class="bar-container"><div class="bar" data-bar-res></div></div>
+          <span class="metric-value" data-val-res>Alta</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-title">Velocidad de Desarrollo</span>
+          <div class="bar-container"><div class="bar" data-bar-vel></div></div>
+          <span class="metric-value" data-val-vel>Muy Rápida</span>
+        </div>
+      </div>
+
+      <div class="arch-advice panel panel--console">
+        <span class="mono-label">Diagnóstico Arquitectónico</span>
+        <p data-advice-text>
+          Excelente opción para etapas iniciales y equipos de menos de 10 ingenieros. Máxima
+          velocidad de iteración con costos operativos mínimos.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-arch-lab]').forEach((root) => {
+    const styleSel = root.querySelector<HTMLSelectElement>('[data-arch-style]');
+    const dbSel = root.querySelector<HTMLSelectElement>('[data-arch-db]');
+    const commSel = root.querySelector<HTMLSelectElement>('[data-arch-comm]');
+
+    const barOps = root.querySelector<HTMLElement>('[data-bar-ops]');
+    const valOps = root.querySelector<HTMLElement>('[data-val-ops]');
+    const barLat = root.querySelector<HTMLElement>('[data-bar-lat]');
+    const valLat = root.querySelector<HTMLElement>('[data-val-lat]');
+    const barRes = root.querySelector<HTMLElement>('[data-bar-res]');
+    const valRes = root.querySelector<HTMLElement>('[data-val-res]');
+    const barVel = root.querySelector<HTMLElement>('[data-bar-vel]');
+    const valVel = root.querySelector<HTMLElement>('[data-val-vel]');
+    const advice = root.querySelector<HTMLElement>('[data-advice-text]');
+    const verdict = root.querySelector<HTMLElement>('[data-arch-verdict]');
+    const topoLayer = root.querySelector<SVGGElement>('[data-topo-layer]');
+
+    if (!styleSel || !dbSel || !commSel || !topoLayer) return;
+
+    const renderTopology = (style: string, db: string, comm: string) => {
+      let elements = '';
+
+      // Client node (Left)
+      elements += `
+        <g transform="translate(30, 95)">
+          <rect width="70" height="50" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="35" y="28" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">CLIENTE</text>
+          <text x="35" y="42" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="monospace">Web / App</text>
+        </g>
+      `;
+
+      // Connection from Client to Compute
+      elements += `
+        <line x1="100" y1="120" x2="160" y2="120" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+        <text x="130" y="112" fill="#38bdf8" font-size="9" text-anchor="middle" font-family="monospace">HTTPS</text>
+      `;
+
+      // Compute nodes (Middle)
+      if (style === 'modular-monolith') {
+        elements += `
+          <g transform="translate(160, 40)">
+            <rect width="240" height="160" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+            <text x="120" y="24" fill="#10b981" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">MONOLITO MODULAR (Cloud Run)</text>
+            
+            <rect x="15" y="40" width="95" height="45" rx="3" fill="#1e293b" stroke="#64748b"/>
+            <text x="62" y="66" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Módulo Auth</text>
+            
+            <rect x="130" y="40" width="95" height="45" rx="3" fill="#1e293b" stroke="#64748b"/>
+            <text x="177" y="66" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Módulo Pedidos</text>
+            
+            <rect x="15" y="100" width="95" height="45" rx="3" fill="#1e293b" stroke="#64748b"/>
+            <text x="62" y="126" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Módulo Pagos</text>
+            
+            <rect x="130" y="100" width="95" height="45" rx="3" fill="#1e293b" stroke="#64748b"/>
+            <text x="177" y="126" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Módulo Envíos</text>
+
+            <text x="120" y="152" fill="#6ee7b7" font-size="8" text-anchor="middle" font-family="monospace">Llamadas internas en memoria (0ms red)</text>
+          </g>
+        `;
+      } else if (style === 'microservices') {
+        const connColor = comm === 'sync-http' ? '#ef4444' : '#a855f7';
+        elements += `
+          <g transform="translate(160, 40)">
+            <rect x="10" y="5" width="100" height="45" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="60" y="32" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Auth-Service</text>
+
+            <rect x="130" y="5" width="100" height="45" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="180" y="32" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Order-Service</text>
+
+            <rect x="10" y="105" width="100" height="45" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="60" y="132" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Pay-Service</text>
+
+            <rect x="130" y="105" width="100" height="45" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="180" y="132" fill="#f8fafc" font-size="10" text-anchor="middle" font-family="monospace">Ship-Service</text>
+
+            <!-- Inter-service connections -->
+            <line x1="60" y1="50" x2="60" y2="105" stroke="${connColor}" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="110" y1="27" x2="130" y2="27" stroke="${connColor}" stroke-width="1.5" stroke-dasharray="3,3"/>
+            <line x1="180" y1="50" x2="180" y2="105" stroke="${connColor}" stroke-width="1.5" stroke-dasharray="3,3"/>
+
+            <text x="120" y="80" fill="${connColor}" font-size="8" text-anchor="middle" font-family="monospace">
+              ${comm === 'sync-http' ? '⚠️ HTTP REST Síncrono (+35ms)' : 'Event Bus Pub/Sub Asíncrono'}
+            </text>
+          </g>
+        `;
+      } else {
+        // Serverless
+        elements += `
+          <g transform="translate(160, 40)">
+            <rect x="10" y="10" width="65" height="40" rx="3" fill="#1e293b" stroke="#f59e0b"/>
+            <text x="42" y="34" fill="#f8fafc" font-size="8" text-anchor="middle" font-family="monospace">fn:login</text>
+
+            <rect x="85" y="10" width="65" height="40" rx="3" fill="#1e293b" stroke="#f59e0b"/>
+            <text x="117" y="34" fill="#f8fafc" font-size="8" text-anchor="middle" font-family="monospace">fn:create</text>
+
+            <rect x="160" y="10" width="65" height="40" rx="3" fill="#1e293b" stroke="#f59e0b"/>
+            <text x="192" y="34" fill="#f8fafc" font-size="8" text-anchor="middle" font-family="monospace">fn:pay</text>
+
+            <rect x="45" y="80" width="70" height="40" rx="3" fill="#1e293b" stroke="#f59e0b"/>
+            <text x="80" y="104" fill="#f8fafc" font-size="8" text-anchor="middle" font-family="monospace">fn:status</text>
+
+            <rect x="125" y="80" width="70" height="40" rx="3" fill="#1e293b" stroke="#f59e0b"/>
+            <text x="160" y="104" fill="#f8fafc" font-size="8" text-anchor="middle" font-family="monospace">fn:notify</text>
+
+            <text x="120" y="145" fill="#f59e0b" font-size="8" text-anchor="middle" font-family="monospace">Funciones independientes (Riesgo Cold Starts)</text>
+          </g>
+        `;
+      }
+
+      // Database node (Right)
+      if (db === 'distributed-db') {
+        elements += `
+          <g transform="translate(450, 40)">
+            <line x1="-50" y1="40" x2="0" y2="25" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="-50" y1="120" x2="0" y2="105" stroke="#64748b" stroke-width="1.5"/>
+            <rect width="110" height="45" rx="4" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="55" y="27" fill="#f8fafc" font-size="9" text-anchor="middle" font-family="monospace">BD Pedidos</text>
+            <rect y="70" width="110" height="45" rx="4" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="55" y="97" fill="#f8fafc" font-size="9" text-anchor="middle" font-family="monospace">BD Usuarios</text>
+            <text x="55" y="135" fill="#f43f5e" font-size="8" text-anchor="middle" font-family="monospace">Bases Segregadas</text>
+          </g>
+        `;
+      } else {
+        const dbName = db === 'relational-sql' ? 'PostgreSQL' : 'MongoDB NoSQL';
+        const dbColor = db === 'relational-sql' ? '#3b82f6' : '#10b981';
+        elements += `
+          <g transform="translate(450, 80)">
+            <line x1="-50" y1="40" x2="0" y2="40" stroke="#64748b" stroke-width="1.5"/>
+            <rect width="110" height="75" rx="4" fill="#1e293b" stroke="${dbColor}" stroke-width="2"/>
+            <text x="55" y="32" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">${dbName}</text>
+            <text x="55" y="52" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="monospace">
+              ${db === 'relational-sql' ? 'ACID / Transaccional' : 'Documentos Flexibles'}
+            </text>
+            <text x="55" y="68" fill="${dbColor}" font-size="8" text-anchor="middle" font-family="monospace">Única Fuente de Verdad</text>
+          </g>
+        `;
+      }
+
+      topoLayer.innerHTML = elements;
+    };
+
+    const calculate = () => {
+      const style = styleSel.value;
+      const db = dbSel.value;
+      const comm = commSel.value;
+
+      let opsScore = 20;
+      let latScore = 15;
+      let resScore = 70;
+      let velScore = 90;
+      let adviceMsg: string;
+
+      if (style === 'microservices') {
+        opsScore += 45;
+        latScore += 35;
+        resScore += 15;
+        velScore -= 35;
+      } else if (style === 'serverless-functions') {
+        opsScore += 30;
+        latScore += 30;
+        resScore += 15;
+        velScore -= 10;
+      }
+
+      if (db === 'distributed-db') {
+        opsScore += 25;
+        velScore -= 20;
+      } else if (db === 'document-nosql') {
+        resScore -= 10;
+      }
+
+      if (comm === 'sync-http') {
+        latScore += 30;
+        resScore -= 30;
+      } else if (comm === 'async-events') {
+        opsScore += 15;
+        resScore += 20;
+        latScore += 10;
+      }
+
+      opsScore = Math.min(100, Math.max(10, opsScore));
+      latScore = Math.min(100, Math.max(10, latScore));
+      resScore = Math.min(100, Math.max(10, resScore));
+      velScore = Math.min(100, Math.max(10, velScore));
+
+      if (barOps) {
+        barOps.style.width = `${opsScore}%`;
+        barOps.style.background = opsScore > 70 ? '#ef4444' : opsScore > 40 ? '#f59e0b' : '#10b981';
+      }
+      if (valOps) {
+        valOps.textContent =
+          opsScore > 70
+            ? 'Muy Alta (Requiere DevOps/SRE)'
+            : opsScore > 40
+              ? 'Moderada'
+              : 'Baja (Ideal equipo ágil)';
+      }
+
+      if (barLat) {
+        barLat.style.width = `${latScore}%`;
+        barLat.style.background = latScore > 60 ? '#ef4444' : latScore > 30 ? '#f59e0b' : '#10b981';
+      }
+      if (valLat) {
+        valLat.textContent =
+          latScore > 60
+            ? 'Elevada (Saltos de red en cascada)'
+            : latScore > 30
+              ? 'Moderada (~50-100ms)'
+              : 'Mínima (< 10ms en memoria)';
+      }
+
+      if (barRes) {
+        barRes.style.width = `${resScore}%`;
+        barRes.style.background = resScore > 70 ? '#10b981' : resScore > 40 ? '#f59e0b' : '#ef4444';
+      }
+      if (valRes) {
+        valRes.textContent =
+          resScore > 70
+            ? 'Alta (Tolerante a fallos)'
+            : resScore > 40
+              ? 'Media'
+              : 'Crítica (Riesgo de caída en cascada)';
+      }
+
+      if (barVel) {
+        barVel.style.width = `${velScore}%`;
+        barVel.style.background = velScore > 70 ? '#10b981' : velScore > 40 ? '#f59e0b' : '#ef4444';
+      }
+      if (valVel) {
+        valVel.textContent =
+          velScore > 70 ? 'Rápida' : velScore > 40 ? 'Intermedia' : 'Lenta (Fricción de contratos)';
+      }
+
+      if (style === 'microservices' && comm === 'sync-http') {
+        if (verdict) {
+          verdict.textContent = '⚠️ Antipatrón: Monolito Distribuido';
+          verdict.className = 'status-pill status-pill--error';
+        }
+        adviceMsg =
+          'Peligro grave: Has elegido microservicios pero los comunicas mediante HTTP síncrono. Esto une lo peor de ambos mundos: si el servicio de Pagos se ralentiza o cae, Envíos y Pedidos se degradan en cadena. La latencia se acumula en cada salto de red.';
+      } else if (style === 'modular-monolith') {
+        if (verdict) {
+          verdict.textContent = '✅ Arquitectura Pragmática y Recomendada';
+          verdict.className = 'status-pill status-pill--success';
+        }
+        adviceMsg =
+          'Excelente balance: Un monolito modular tiene límites de dominio bien definidos pero se ejecuta en un único proceso desplegable en Google Cloud Run. Cero latencia entre módulos, una sola base de datos transaccional y costes mínimos.';
+      } else {
+        if (verdict) {
+          verdict.textContent = 'ℹ️ Arquitectura Distribuida Especializada';
+          verdict.className = 'status-pill status-pill--info';
+        }
+        adviceMsg =
+          'Buena separación para organizaciones con más de 30 ingenieros agrupados en equipos autónomos. Exige observabilidad profunda (OpenTelemetry), colas de mensajería asíncronas y contratos formales OpenAPI.';
+      }
+
+      if (advice) advice.textContent = adviceMsg;
+
+      renderTopology(style, db, comm);
+    };
+
+    styleSel.addEventListener('change', calculate);
+    dbSel.addEventListener('change', calculate);
+    commSel.addEventListener('change', calculate);
+
+    // Preset buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (preset === 'startup') {
+          styleSel.value = 'modular-monolith';
+          dbSel.value = 'relational-sql';
+          commSel.value = 'in-memory';
+        } else if (preset === 'microservices') {
+          styleSel.value = 'microservices';
+          dbSel.value = 'distributed-db';
+          commSel.value = 'async-events';
+        } else if (preset === 'antipattern') {
+          styleSel.value = 'microservices';
+          dbSel.value = 'relational-sql';
+          commSel.value = 'sync-http';
+        }
+        calculate();
+      });
+    });
+
+    calculate();
+  });
+</script>
+
+<style>
+  .arch-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+  .sim-desc {
+    padding-inline: var(--space-lg);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--color-paper-2);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .preset-btn {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.6rem;
+  }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-ink);
+    white-space: nowrap;
+  }
+  .status-pill--success {
+    background: #10b981;
+    color: #fff;
+  }
+  .status-pill--error {
+    background: #ef4444;
+    color: #fff;
+  }
+  .status-pill--info {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .arch-workbench {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .arch-controls {
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    border-right: var(--line) solid var(--color-ink);
+    background: var(--color-paper-2);
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .control-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .control-label strong {
+    font-size: 0.95rem;
+  }
+  .control-label small {
+    font-size: 0.8rem;
+    color: var(--color-ink-muted, #64748b);
+  }
+  .control-group select {
+    padding: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    border: var(--line) solid var(--color-ink);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-radius: 3px;
+  }
+  .arch-visualization {
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+  }
+  .canvas-container {
+    background: #020617;
+    border: 1px solid var(--color-console-ink);
+    border-radius: 4px;
+    padding: var(--space-xs);
+    overflow: hidden;
+  }
+  .arch-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+  .metric-card {
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    padding: var(--space-md);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .metric-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0.9;
+  }
+  .bar-container {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar {
+    height: 100%;
+    transition:
+      width 0.3s ease,
+      background 0.3s ease;
+  }
+  .metric-value {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+  .arch-advice {
+    padding: var(--space-md);
+    border: 1px solid var(--color-console-ink);
+    border-radius: 4px;
+    margin: 0;
+  }
+  .arch-advice p {
+    margin: var(--space-xs) 0 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 58rem) {
+    .arch-workbench {
+      grid-template-columns: 1fr;
+    }
+    .arch-controls {
+      border-right: 0;
+      border-bottom: var(--line) solid var(--color-ink);
+    }
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 {
   "id": "C07",
   "prefix": "C",
-  "order": 50,
+  "order": 58,
   "delivery": 4,
   "slug": "workload-identity-federation",
   "title": "Workload Identity Federation",

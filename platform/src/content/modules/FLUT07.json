@@ -1,0 +1,24 @@
+{
+  "id": "FLUT07",
+  "prefix": "FLUT",
+  "order": 70,
+  "delivery": 2,
+  "slug": "navegacion-declarativa-con-gorouter",
+  "title": "Navegación declarativa con GoRouter",
+  "summary": "Navegación tipo URL, subrutas anidadas, parámetros :id, BottomNavigationBar con ShellRoute y guardias de auth.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT06"
+  ],
+  "lessonIds": [
+    "FLUT07-L01",
+    "FLUT07-L02",
+    "FLUT07-L03"
+  ],
+  "competencies": [
+    "GoRouter",
+    "Navegación",
+    "Deep Linking"
+  ]
+}

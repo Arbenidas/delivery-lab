@@ -1,0 +1,829 @@
+---
+interface Props {
+  fixture?: string;
+}
+const { fixture = 'general' } = Astro.props;
+---
+
+<section class="simulator panel" data-flutter-lab data-fixture={fixture}>
+  <header class="flutter-head">
+    <div>
+      <span class="mono-label">Laboratorio Visual Móvil</span>
+      <h2>Lienzo de Widgets y Layouts en Flutter</h2>
+    </div>
+    <output data-flutter-status class="status-pill status-pill--success">Layout Válido</output>
+  </header>
+  <p class="sim-desc">
+    En Flutter la interfaz es una función declarativa del estado (<code>UI = f(state)</code>). Los
+    widgets no se dibujan directamente en píxeles absolutos: <strong
+      >las restricciones bajan por el árbol, los tamaños suben y los padres posicionan a los hijos</strong
+    >. Experimenta cómo reacciona una fila a los anchos fijos vs <code>Expanded</code> y cómo evitar el
+    temido <strong>RenderFlex Overflow</strong>.
+  </p>
+
+  <div class="preset-bar">
+    <span class="mono-label">Casos interactivos:</span>
+    <button type="button" class="button button--quiet preset-btn active" data-preset="card"
+      >📱 Tarjeta de Pedido</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="flex"
+      >📐 Distribución con Expanded</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="overflow"
+      >⚠️ Desbordamiento (Overflow)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="stack"
+      >🥞 Superposición (Stack)</button
+    >
+  </div>
+
+  <div class="flutter-workbench">
+    <!-- Columna Izquierda: Teléfono Móvil -->
+    <div class="phone-frame-wrapper">
+      <div class="phone-frame">
+        <div class="phone-speaker"></div>
+        <div class="phone-camera"></div>
+        <div class="phone-screen" id="flutter-phone-screen">
+          <div class="phone-app-bar">
+            <span class="app-bar-title" id="flutter-app-title">Delivery Tracker</span>
+            <span class="app-bar-badge">v3.x</span>
+          </div>
+
+          <div class="phone-body" id="flutter-canvas-body">
+            <!-- Widget preview inyectado dinámicamente -->
+          </div>
+
+          <!-- Banner de error RenderFlex Overflow si aplica -->
+          <div class="overflow-banner hidden" id="flutter-overflow-banner">
+            <div class="overflow-stripes">
+              <span
+                >⚠️ A RenderFlex overflowed by <strong id="flutter-overflow-px">48</strong> pixels on
+                the right.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-label-row">
+        <span class="mono-label">Ancho de pantalla simulada: <strong>320 px</strong></span>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Controles y Código Dart -->
+    <div class="flutter-controls-panel">
+      <div class="panel-header">
+        <span class="mono-label">Propiedades de Composición (Parámetros)</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-item">
+          <label for="flut-main-axis" class="mono-label">mainAxisAlignment</label>
+          <select id="flut-main-axis" class="select-input">
+            <option value="start">MainAxisAlignment.start</option>
+            <option value="center">MainAxisAlignment.center</option>
+            <option value="end">MainAxisAlignment.end</option>
+            <option value="spaceBetween" selected>MainAxisAlignment.spaceBetween</option>
+            <option value="spaceAround">MainAxisAlignment.spaceAround</option>
+            <option value="spaceEvenly">MainAxisAlignment.spaceEvenly</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="flut-cross-axis" class="mono-label">crossAxisAlignment</label>
+          <select id="flut-cross-axis" class="select-input">
+            <option value="center" selected>CrossAxisAlignment.center</option>
+            <option value="start">CrossAxisAlignment.start</option>
+            <option value="end">CrossAxisAlignment.end</option>
+            <option value="stretch">CrossAxisAlignment.stretch</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <div class="range-header">
+            <label for="flut-padding-slider" class="mono-label">Padding Interno</label>
+            <span id="flut-padding-val" class="mono-badge">16 px</span>
+          </div>
+          <input
+            type="range"
+            id="flut-padding-slider"
+            min="4"
+            max="32"
+            value="16"
+            class="range-input"
+          />
+        </div>
+
+        <div class="control-item">
+          <label for="flut-flex-weight" class="mono-label">Factor flex de Expanded</label>
+          <select id="flut-flex-weight" class="select-input">
+            <option value="1" selected>flex: 1 (Espacio estándar)</option>
+            <option value="2">flex: 2 (El doble de espacio)</option>
+            <option value="0">Sin Expanded (Ancho fijo intrínseco)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="code-and-tree-tabs">
+        <div class="tab-buttons">
+          <button type="button" class="tab-btn active" data-tab="code">Código Dart</button>
+          <button type="button" class="tab-btn" data-tab="tree">Árbol de Widgets</button>
+          <button type="button" class="tab-btn" data-tab="explanation">Diagnóstico</button>
+        </div>
+
+        <div class="tab-content" id="flut-tab-code">
+          <pre><code id="flut-code-output" class="language-dart">// Código generado en tiempo real</code></pre>
+        </div>
+
+        <div class="tab-content hidden" id="flut-tab-tree">
+          <pre><code id="flut-tree-output" class="language-text">// Jerarquía del Widget Tree</code></pre>
+        </div>
+
+        <div class="tab-content hidden" id="flut-tab-explanation">
+          <div class="explanation-box" id="flut-explanation-text">
+            Explicación del comportamiento del layout.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .flutter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-md);
+    margin-bottom: var(--space-sm);
+  }
+
+  .sim-desc {
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: var(--space-lg);
+  }
+
+  .preset-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-lg);
+  }
+
+  .preset-btn.active {
+    background: var(--color-accent-dim);
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .flutter-workbench {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .flutter-workbench {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Marco del Teléfono Móvil */
+  .phone-frame-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .phone-frame {
+    width: 320px;
+    height: 480px;
+    background: #0f172a;
+    border: 10px solid #1e293b;
+    border-radius: 36px;
+    box-shadow:
+      0 20px 40px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-speaker {
+    width: 50px;
+    height: 4px;
+    background: #334155;
+    border-radius: 2px;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+  }
+
+  .phone-camera {
+    width: 8px;
+    height: 8px;
+    background: #1e293b;
+    border-radius: 50%;
+    position: absolute;
+    top: 5px;
+    left: calc(50% + 35px);
+    z-index: 20;
+  }
+
+  .phone-screen {
+    flex: 1;
+    background: #090d16;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .phone-app-bar {
+    height: 44px;
+    background: #1e1e2e;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 14px;
+    padding-top: 6px;
+  }
+
+  .app-bar-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 0.02em;
+  }
+
+  .app-bar-badge {
+    font-size: 0.65rem;
+    background: rgba(56, 189, 248, 0.15);
+    color: #38bdf8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .phone-body {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Tarjeta interactiva dentro del teléfono */
+  .mobile-card {
+    background: #181c2e;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: all 0.2s ease;
+    overflow: hidden;
+  }
+
+  .mobile-card--stacked {
+    position: relative;
+  }
+
+  .stack-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: bold;
+    padding: 3px 7px;
+    border-radius: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+  }
+
+  .widget-box {
+    display: flex;
+    border: 1px dashed rgba(56, 189, 248, 0.35);
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.03);
+    transition: all 0.2s ease;
+  }
+
+  .widget-item-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: rgba(99, 102, 241, 0.2);
+    color: #818cf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .widget-item-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .widget-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .widget-subtitle {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .widget-status-badge {
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .status-ready {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+
+  .status-transit {
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+  }
+
+  /* Overflow warning diagonal striping (Flutter standard) */
+  .overflow-banner {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    animation: pulse 1.5s infinite;
+  }
+
+  .overflow-banner.hidden {
+    display: none;
+  }
+
+  .overflow-stripes {
+    background: repeating-linear-gradient(-45deg, #000000, #000000 8px, #eab308 8px, #eab308 16px);
+    color: #000000;
+    font-weight: 800;
+    font-size: 0.65rem;
+    padding: 8px 10px;
+    text-align: center;
+    border-top: 2px solid #eab308;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.6);
+  }
+
+  .overflow-stripes span {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* Panel derecho */
+  .flutter-controls-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  @media (max-width: 600px) {
+    .controls-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .select-input {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+  }
+
+  .range-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .mono-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-accent);
+  }
+
+  .range-input {
+    width: 100%;
+    accent-color: var(--color-accent);
+  }
+
+  .code-and-tree-tabs {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-sm);
+  }
+
+  .tab-buttons {
+    display: flex;
+    gap: 4px;
+    margin-bottom: var(--space-xs);
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--color-text-muted);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+    border-color: var(--color-border);
+    font-weight: 600;
+  }
+
+  .tab-content pre {
+    background: #020617;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm);
+    margin: 0;
+    max-height: 240px;
+    overflow: auto;
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .explanation-box {
+    background: var(--color-surface-hover);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-md);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+
+<script>
+  function initFlutterLab() {
+    const lab = document.querySelector('[data-flutter-lab]');
+    if (!lab) return;
+
+    const phoneBody = document.getElementById('flutter-canvas-body');
+    const overflowBanner = document.getElementById('flutter-overflow-banner');
+    const overflowPx = document.getElementById('flutter-overflow-px');
+    const statusPill = lab.querySelector('[data-flutter-status]');
+    const appTitle = document.getElementById('flutter-app-title');
+
+    const selectMainAxis = document.getElementById('flut-main-axis') as HTMLSelectElement;
+    const selectCrossAxis = document.getElementById('flut-cross-axis') as HTMLSelectElement;
+    const sliderPadding = document.getElementById('flut-padding-slider') as HTMLInputElement;
+    const paddingVal = document.getElementById('flut-padding-val');
+    const selectFlex = document.getElementById('flut-flex-weight') as HTMLSelectElement;
+
+    const codeOutput = document.getElementById('flut-code-output');
+    const treeOutput = document.getElementById('flut-tree-output');
+    const explanationText = document.getElementById('flut-explanation-text');
+
+    const presetButtons = lab.querySelectorAll('.preset-btn');
+    const tabButtons = lab.querySelectorAll('.tab-btn');
+
+    let currentPreset = 'card';
+
+    const presets = {
+      card: {
+        title: 'Detalle de Entrega #492',
+        mainAxis: 'spaceBetween',
+        crossAxis: 'center',
+        padding: 16,
+        flexWeight: '1',
+        isOverflow: false,
+        explanation:
+          'El contenedor usa un Row con Expanded en el contenido central. Esto garantiza que el título ocupe exactamente el espacio disponible entre el icono izquierdo y el badge de estado, sin provocar desbordamiento.',
+      },
+      flex: {
+        title: 'Métricas de Reparto (Flex)',
+        mainAxis: 'spaceEvenly',
+        crossAxis: 'center',
+        padding: 12,
+        flexWeight: '2',
+        isOverflow: false,
+        explanation:
+          'Al asignar flex: 2 a un hijo Expanded frente a flex: 1 de otro, el espacio horizontal sobrante se reparte en una proporción de 2/3 y 1/3 respectivamente.',
+      },
+      overflow: {
+        title: 'Error de Desbordamiento',
+        mainAxis: 'start',
+        crossAxis: 'center',
+        padding: 8,
+        flexWeight: '0',
+        isOverflow: true,
+        explanation:
+          '¡RenderFlex Overflow! Los widgets sin Expanded dentro de un Row exigen su ancho intrínseco. Al superar los 320 px de la pantalla, Flutter no oculta el contenido: muestra una advertencia gráfica con franjas amarillas y negras.',
+      },
+      stack: {
+        title: 'Tarjeta Flotante con Stack',
+        mainAxis: 'center',
+        crossAxis: 'center',
+        padding: 16,
+        flexWeight: '1',
+        isOverflow: false,
+        explanation:
+          'Stack permite colocar widgets unos encima de otros en el eje Z. Positioned ubica el badge de notificación en las coordenadas exactas de la esquina superior derecha.',
+      },
+    };
+
+    function updatePreview() {
+      const p = sliderPadding.value;
+      if (paddingVal) paddingVal.textContent = `${p} px`;
+
+      const mainAxis = selectMainAxis.value;
+      const crossAxis = selectCrossAxis.value;
+      const flexVal = parseInt(selectFlex.value, 10);
+      const isOverflow = currentPreset === 'overflow' && flexVal === 0;
+
+      // Actualizar píldora de estado
+      if (isOverflow) {
+        statusPill?.classList.remove('status-pill--success');
+        statusPill?.classList.add('status-pill--error');
+        if (statusPill) statusPill.textContent = 'RenderFlex Overflow (Error)';
+        overflowBanner?.classList.remove('hidden');
+        if (overflowPx) overflowPx.textContent = '54';
+      } else {
+        statusPill?.classList.remove('status-pill--error');
+        statusPill?.classList.add('status-pill--success');
+        if (statusPill) statusPill.textContent = 'Layout Válido';
+        overflowBanner?.classList.add('hidden');
+      }
+
+      // Mapear alineaciones CSS flexbox
+      const mainCssMap: Record<string, string> = {
+        start: 'flex-start',
+        center: 'center',
+        end: 'flex-end',
+        spaceBetween: 'space-between',
+        spaceAround: 'space-around',
+        spaceEvenly: 'space-evenly',
+      };
+      const crossCssMap: Record<string, string> = {
+        start: 'flex-start',
+        center: 'center',
+        end: 'flex-end',
+        stretch: 'stretch',
+      };
+
+      const justify = mainCssMap[mainAxis] || 'space-between';
+      const align = crossCssMap[crossAxis] || 'center';
+
+      // Renderizar el lienzo
+      if (phoneBody) {
+        if (currentPreset === 'stack') {
+          phoneBody.innerHTML = `
+            <div class="mobile-card mobile-card--stacked" style="padding: ${p}px; margin-top: 16px;">
+              <span class="stack-badge">URGENTE</span>
+              <div style="height: 90px; background: linear-gradient(135deg, #1e293b, #334155); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.8rem;">
+                📦 Paquete en Ruta #208
+              </div>
+              <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #f8fafc; font-size: 0.85rem; font-weight: 600;">Destino: Av. Central 402</span>
+                <span class="widget-status-badge status-transit">En camino</span>
+              </div>
+            </div>
+          `;
+        } else if (currentPreset === 'overflow' && flexVal === 0) {
+          phoneBody.innerHTML = `
+            <div class="mobile-card" style="padding: ${p}px; margin-top: 16px;">
+              <div class="widget-box" style="display: flex; justify-content: ${justify}; align-items: ${align}; width: 380px; padding: 8px;">
+                <div class="widget-item-icon">🚚</div>
+                <div style="width: 240px; margin-left: 8px;">
+                  <div class="widget-title">Orden Ultra Larga con Dirección Sin Contenedor Expanded</div>
+                  <div class="widget-subtitle">Texto rígido desbordando la pantalla horizontalmente</div>
+                </div>
+                <div class="widget-status-badge status-ready" style="width: 90px; text-align: center; margin-left: 8px;">
+                  Entregado
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const flexStyle =
+            flexVal > 0 ? `flex: ${flexVal}; margin-inline: 8px;` : 'margin-inline: 8px;';
+          phoneBody.innerHTML = `
+            <div class="mobile-card" style="padding: ${p}px; margin-top: 16px;">
+              <div class="widget-box" style="display: flex; justify-content: ${justify}; align-items: ${align}; padding: 8px;">
+                <div class="widget-item-icon">📦</div>
+                <div class="widget-item-content" style="${flexStyle}">
+                  <div class="widget-title">Reparto a Domicilio #492</div>
+                  <div class="widget-subtitle">Calle 10 #45 - Entrega rápida</div>
+                </div>
+                <div class="widget-status-badge status-ready">En Tránsito</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Generar código Dart sincronizado
+      const dartCode =
+        currentPreset === 'stack'
+          ? `Card(
+  elevation: 2.0,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  child: Padding(
+    padding: const EdgeInsets.all(${p}.0),
+    child: Stack(
+      children: [
+        Positioned(
+          top: 0,
+          right: 0,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20)),
+            child: const Text('URGENTE', style: TextStyle(color: Colors.white, fontSize: 10)),
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.${crossAxis},
+          children: const [
+            Text('Paquete en Ruta #208', style: TextStyle(fontWeight: FontWeight.bold)),
+            SizedBox(height: 8),
+            Text('Destino: Av. Central 402'),
+          ],
+        ),
+      ],
+    ),
+  ),
+)`
+          : `Card(
+  elevation: 2.0,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  child: Padding(
+    padding: const EdgeInsets.all(${p}.0),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.${mainAxis},
+      crossAxisAlignment: CrossAxisAlignment.${crossAxis},
+      children: [
+        const Icon(Icons.local_shipping, size: 36, color: Colors.indigo),
+        ${flexVal > 0 ? `Expanded(\n          flex: ${flexVal},\n          child: ` : ''}Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: const [
+              Text('Reparto a Domicilio #492', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text('Calle 10 #45 - Entrega rápida', style: TextStyle(color: Colors.grey)),
+            ],
+          )${flexVal > 0 ? '\n        )' : ''},
+        Chip(
+          label: const Text('En Tránsito'),
+          backgroundColor: Colors.amber.shade100,
+        ),
+      ],
+    ),
+  ),
+)`;
+
+      if (codeOutput) codeOutput.textContent = dartCode;
+
+      // Generar árbol de widgets
+      const tree =
+        currentPreset === 'stack'
+          ? `Card (elevation: 2.0)
+ └─ Padding (all: ${p}.0)
+     └─ Stack (alignment: top-right)
+         ├─ Positioned (top: 0, right: 0)
+         │   └─ Container [Badge "URGENTE"]
+         └─ Column
+             ├─ Text ('Paquete #208')
+             └─ Text ('Av. Central 402')`
+          : `Card (elevation: 2.0)
+ └─ Padding (all: ${p}.0)
+     └─ Row (mainAxis: ${mainAxis}, crossAxis: ${crossAxis})
+         ├─ Icon (Icons.local_shipping)
+         ├─ ${flexVal > 0 ? `Expanded (flex: ${flexVal})\n         │   └─ ` : ''}Column
+         │       ├─ Text ('Reparto #492')
+         │       └─ Text ('Calle 10 #45')
+         └─ Chip ('En Tránsito')`;
+
+      if (treeOutput) treeOutput.textContent = tree;
+
+      // Actualizar explicación
+      if (explanationText) {
+        const curPresetData = presets[currentPreset as keyof typeof presets];
+        explanationText.textContent = curPresetData?.explanation || '';
+      }
+    }
+
+    // Event listeners para presets
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        presetButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const presetKey = btn.getAttribute('data-preset') || 'card';
+        currentPreset = presetKey;
+
+        const config = presets[presetKey as keyof typeof presets];
+        if (config) {
+          if (appTitle) appTitle.textContent = config.title;
+          selectMainAxis.value = config.mainAxis;
+          selectCrossAxis.value = config.crossAxis;
+          sliderPadding.value = String(config.padding);
+          selectFlex.value = config.flexWeight;
+          updatePreview();
+        }
+      });
+    });
+
+    // Event listeners para controles
+    selectMainAxis.addEventListener('change', updatePreview);
+    selectCrossAxis.addEventListener('change', updatePreview);
+    sliderPadding.addEventListener('input', updatePreview);
+    selectFlex.addEventListener('change', updatePreview);
+
+    // Event listeners para pestañas
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab');
+
+        const tabCode = document.getElementById('flut-tab-code');
+        const tabTree = document.getElementById('flut-tab-tree');
+        const tabExp = document.getElementById('flut-tab-explanation');
+
+        tabCode?.classList.add('hidden');
+        tabTree?.classList.add('hidden');
+        tabExp?.classList.add('hidden');
+
+        if (tab === 'code') tabCode?.classList.remove('hidden');
+        if (tab === 'tree') tabTree?.classList.remove('hidden');
+        if (tab === 'explanation') tabExp?.classList.remove('hidden');
+      });
+    });
+
+    // Iniciar con card preset
+    updatePreview();
+  }
+
+  // Inicializar al cargar el DOM o al navegar en Astro
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFlutterLab);
+  } else {
+    initFlutterLab();
+  }
+  document.addEventListener('astro:page-load', initFlutterLab);
+</script>

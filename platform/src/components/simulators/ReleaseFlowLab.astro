@@ -1,3 +1,7 @@
+---
+
+---
+
 <section class="simulator panel" data-release-lab>
   <header>
     <span class="mono-label">ReleaseFlowLab</span><h2>Tag, SHA, digest y revisión</h2><p>
@@ -20,18 +24,21 @@
   </p>
 </section>
 <script>
-  const root = document.querySelector<HTMLElement>('[data-release-lab]');
-  if (root) {
+  document.querySelectorAll<HTMLElement>('[data-release-lab]').forEach((root) => {
+    const tag = root.querySelector<HTMLElement>('[data-tag]');
+    const releaseText = root.querySelector<HTMLElement>('[data-release-text]');
+    if (!tag || !releaseText) return;
+
     root.querySelector('[data-release]')?.addEventListener('click', () => {
-      root.querySelector('[data-tag]')!.textContent = 'v1.0.0';
-      root.querySelector('[data-release-text]')!.textContent =
+      tag.textContent = 'v1.0.0';
+      releaseText.textContent =
         'Correcto: la release localiza el digest ya asociado con a84f2c1. No reconstruye ni despliega.';
     });
     root.querySelector('[data-bad]')?.addEventListener('click', () => {
-      root.querySelector('[data-release-text]')!.textContent =
+      releaseText.textContent =
         'Rechazado: reconstruir podría producir bytes distintos para el mismo código. La release debe reutilizar el digest.';
     });
-  }
+  });
 </script>
 <style>
   header,

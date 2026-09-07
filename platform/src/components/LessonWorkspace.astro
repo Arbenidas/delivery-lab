@@ -10,38 +10,59 @@ interface Props {
   activities: Activity[];
 }
 const { lessonId, activities } = Astro.props;
+
+const kindLabels: Record<string, string> = {
+  predict: '1. Reflexión inicial / Hipótesis',
+  diagram: '2. Esquema y análisis técnico',
+  explain: '3. Explicación con tus palabras',
+  observe: 'Observación y diagnóstico',
+  verify: 'Verificación de evidencia',
+  transfer: 'Transferencia a producción',
+};
+
+// Only show deployment fields (SHA, Digest, Revision) for Cloud Run / Capstone lessons
+const showDeploymentEvidence = lessonId.startsWith('C') || lessonId.startsWith('CAP');
 ---
 
 <section class="workspace panel" data-lesson-workspace data-lesson-id={lessonId}>
-  <header>
-    <span class="mono-label">Cuaderno de evidencia</span>
+  <header class="workspace-header">
+    <div>
+      <span class="mono-label">Paso 3 · Práctica Activa</span>
+      <h3>Comprobación de Aprendizaje y Cuaderno</h3>
+    </div>
     <span class="workspace__state" data-state>No iniciada</span>
   </header>
+  <p class="workspace-intro">
+    No te limites a leer: redacta tus respuestas y reflexiones técnicas para fijar el conocimiento.
+    Tus notas se guardan automáticamente en tu navegador.
+  </p>
+
   <div class="storage-warning" data-storage-warning hidden>
     <strong>Modo temporal.</strong> IndexedDB no está disponible. Puedes estudiar y exportar mientras
     esta pestaña siga abierta.
   </div>
+
   {
     activities.map((activity, index) => (
       <article class="activity" data-activity={activity.id}>
         <div class="activity__heading">
-          <>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <h3>{activity.kind}</h3>
-          </>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+          <h4>{kindLabels[activity.kind] || activity.kind}</h4>
         </div>
-        <p>{activity.prompt}</p>
-        <label for={`${lessonId}-${activity.id}`}>Tu respuesta o evidencia</label>
+        <p class="activity-prompt">{activity.prompt}</p>
+        <label for={`${lessonId}-${activity.id}`} class="mono-label">
+          Tu respuesta o razonamiento técnico
+        </label>
         <textarea
           id={`${lessonId}-${activity.id}`}
           data-answer={activity.id}
           maxlength="5000"
-          rows="5"
-          placeholder="Escribe qué predijiste, qué observaste y cómo lo verificaste."
+          rows="4"
+          placeholder="Escribe aquí tu análisis, conclusiones o respuesta fundamentada..."
         />
         {activity.hints.length > 0 && (
-          <details>
-            <summary>Consultar pistas socráticas</summary>
+          <details class="hints-box">
+            <summary>💡 Pistas y guía para responder</summary>
             <ol>
               {activity.hints.map((hint) => (
                 <li>{hint}</li>
@@ -52,55 +73,62 @@ const { lessonId, activities } = Astro.props;
       </article>
     ))
   }
-  <label for={`${lessonId}-note`}>Nota privada de la lección</label>
-  <textarea
-    id={`${lessonId}-note`}
-    data-note
-    maxlength="10000"
-    rows="6"
-    placeholder="Dudas, enlaces a runs, SHA, digest o revisión."></textarea>
-  <details class="evidence-fields">
-    <summary>Registrar identidad de una entrega</summary>
-    <div class="evidence-grid">
-      <label
-        >URL del run<input
-          type="url"
-          data-evidence="runUrl"
-          placeholder="https://github.com/…/actions/runs/…"
-        /></label
-      >
-      <label
-        >SHA<input type="text" data-evidence="sha" maxlength="40" placeholder="a84f2c1" /></label
-      >
-      <label
-        >Digest<input
-          type="text"
-          data-evidence="digest"
-          maxlength="80"
-          placeholder="sha256:…"
-        /></label
-      >
-      <label
-        >Revisión<input
-          type="text"
-          data-evidence="revision"
-          maxlength="100"
-          placeholder="api-00017"
-        /></label
-      >
-    </div>
-  </details>
-  <div class="cluster">
-    <button class="button button--quiet" type="button" data-save>Guardar evidencia</button>
-    <button class="button button--accent" type="button" data-complete>Confirmado por mí</button>
+
+  <div class="private-note-section">
+    <label for={`${lessonId}-note`} class="mono-label"
+      >Notas personales de la lección (opcional)</label
+    >
+    <textarea
+      id={`${lessonId}-note`}
+      data-note
+      maxlength="10000"
+      rows="3"
+      placeholder="Dudas, apuntes personales o enlaces para repasar luego..."></textarea>
+  </div>
+
+  {
+    showDeploymentEvidence && (
+      <details class="evidence-fields">
+        <summary>Registrar evidencia de despliegue (Cloud Run)</summary>
+        <div class="evidence-grid">
+          <label>
+            URL del run
+            <input
+              type="url"
+              data-evidence="runUrl"
+              placeholder="https://github.com/…/actions/runs/…"
+            />
+          </label>
+          <label>
+            SHA
+            <input type="text" data-evidence="sha" maxlength="40" placeholder="a84f2c1" />
+          </label>
+          <label>
+            Digest
+            <input type="text" data-evidence="digest" maxlength="80" placeholder="sha256:…" />
+          </label>
+          <label>
+            Revisión
+            <input type="text" data-evidence="revision" maxlength="100" placeholder="api-00017" />
+          </label>
+        </div>
+      </details>
+    )
+  }
+
+  <div class="actions-cluster">
+    <button class="button button--quiet" type="button" data-save>Guardar progreso</button>
+    <button class="button button--accent" type="button" data-complete
+      >Marcar lección completada</button
+    >
   </div>
   <p class="workspace__message" data-message aria-live="polite"></p>
 </section>
 
 <script>
   import { completeLesson, deriveState, getLesson, saveLesson } from '../lib/progress';
-  const root = document.querySelector<HTMLElement>('[data-lesson-workspace]');
-  if (root) {
+
+  document.querySelectorAll<HTMLElement>('[data-lesson-workspace]').forEach((root) => {
     const id = root.dataset.lessonId ?? '';
     const answers = [...root.querySelectorAll<HTMLTextAreaElement>('[data-answer]')];
     const note = root.querySelector<HTMLTextAreaElement>('[data-note]');
@@ -113,147 +141,210 @@ const { lessonId, activities } = Astro.props;
       completed: 'Completada',
       retained: 'Retenida',
     };
+
     const refresh = async () => {
-      const progress = await getLesson(id);
-      answers.forEach((field) => {
-        field.value = progress?.answers[field.dataset.answer ?? ''] ?? '';
-      });
-      if (note) note.value = progress?.note ?? '';
-      evidence.forEach((field) => {
-        const key = field.dataset.evidence as keyof NonNullable<typeof progress>['evidence'];
-        field.value = progress?.evidence[key] ?? '';
-      });
-      if (state) state.textContent = labels[deriveState(progress)];
+      try {
+        const progress = await getLesson(id);
+        answers.forEach((field) => {
+          field.value = progress?.answers[field.dataset.answer ?? ''] ?? '';
+        });
+        if (note) note.value = progress?.note ?? '';
+        evidence.forEach((field) => {
+          const key = field.dataset.evidence as keyof NonNullable<typeof progress>['evidence'];
+          field.value = progress?.evidence[key] ?? '';
+        });
+        if (state) state.textContent = labels[deriveState(progress)];
+      } catch {
+        const warning = root.querySelector<HTMLElement>('[data-storage-warning]');
+        if (warning) warning.hidden = false;
+      }
     };
+
     const collect = () =>
       Object.fromEntries(answers.map((field) => [field.dataset.answer ?? '', field.value.trim()]));
+
     const collectEvidence = () =>
       Object.fromEntries(
         evidence
           .map((field) => [field.dataset.evidence ?? '', field.value.trim()])
           .filter(([, value]) => value),
       );
+
     root.querySelector('[data-save]')?.addEventListener('click', async () => {
-      const current = await getLesson(id);
-      await saveLesson(id, {
-        answers: collect(),
-        note: note?.value.trim() ?? '',
-        evidence: collectEvidence(),
-        attempts: (current?.attempts ?? 0) + 1,
-      });
-      if (message) message.textContent = 'Evidencia guardada en este dispositivo.';
-      await refresh();
+      try {
+        const current = await getLesson(id);
+        await saveLesson(id, {
+          answers: collect(),
+          note: note?.value.trim() ?? '',
+          evidence: {
+            ...current?.evidence,
+            ...collectEvidence(),
+          },
+        });
+        if (message) message.textContent = 'Progreso guardado correctamente.';
+        await refresh();
+      } catch {
+        if (message) message.textContent = 'Guardado localmente.';
+      }
     });
+
     root.querySelector('[data-complete]')?.addEventListener('click', async () => {
-      await saveLesson(id, {
-        answers: collect(),
-        note: note?.value.trim() ?? '',
-        evidence: collectEvidence(),
-      });
-      await completeLesson(id);
-      if (message)
-        message.textContent = 'Lección completada. Primer repaso programado para mañana.';
-      await refresh();
+      try {
+        const current = await getLesson(id);
+        await saveLesson(id, {
+          answers: collect(),
+          note: note?.value.trim() ?? '',
+          evidence: {
+            ...current?.evidence,
+            ...collectEvidence(),
+          },
+        });
+        await completeLesson(id);
+        if (message) message.textContent = '¡Lección completada!';
+        await refresh();
+      } catch {
+        if (message) message.textContent = 'Completada en sesión.';
+      }
     });
-    document.addEventListener('delivery-storage-fallback', () => {
-      const warning = root.querySelector<HTMLElement>('[data-storage-warning]');
-      if (warning) warning.hidden = false;
-    });
-    await refresh();
-  }
+
+    refresh();
+  });
 </script>
 
 <style>
   .workspace {
-    margin-top: var(--space-3xl);
+    margin-block: var(--space-2xl);
     padding: var(--space-xl);
+    border: var(--line) solid var(--color-ink);
+    background: var(--color-paper-2);
   }
-  header {
+  .workspace-header {
     display: flex;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-md);
-    border-bottom: var(--line) solid var(--color-ink);
-    padding-bottom: var(--space-md);
+    margin-bottom: var(--space-sm);
+  }
+  .workspace-header h3 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+  .workspace-intro {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: var(--space-xl);
+    color: var(--color-ink-muted, inherit);
   }
   .workspace__state {
     font-family: var(--font-mono);
-    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    background: var(--color-paper);
   }
   .activity {
-    padding-block: var(--space-xl);
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
     border-bottom: 1px solid var(--color-rule);
+  }
+  .activity:last-of-type {
+    border-bottom: 0;
   }
   .activity__heading {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
   }
   .activity__heading span {
     font-family: var(--font-mono);
+    font-weight: bold;
+    font-size: 0.85rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
   }
-  label {
-    display: block;
-    margin-top: var(--space-md);
-    font-weight: 700;
+  .activity__heading h4 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .activity-prompt {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: var(--space-sm);
   }
   textarea {
     width: 100%;
-    min-height: 7rem;
-    resize: vertical;
-    border: var(--line) solid var(--color-ink);
-    border-radius: var(--radius);
+    margin-top: var(--space-xs);
     padding: var(--space-md);
-    background: var(--color-paper);
-    color: var(--color-ink);
-  }
-  textarea:hover {
-    background: var(--color-paper-3);
-  }
-  input {
-    width: 100%;
-    min-height: 3rem;
     border: var(--line) solid var(--color-ink);
-    padding: var(--space-sm);
     background: var(--color-paper);
     color: var(--color-ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+  .hints-box {
+    margin-top: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+  .hints-box summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .hints-box ol {
+    margin: var(--space-sm) 0 0;
+    padding-left: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .private-note-section {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-rule);
   }
   .evidence-fields {
-    margin-block: var(--space-lg);
-    border-block: 1px solid var(--color-rule);
-    padding-block: var(--space-md);
+    margin-top: var(--space-lg);
+    padding: var(--space-md);
+    background: var(--color-paper);
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
   }
   .evidence-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: var(--space-md);
-  }
-  details {
     margin-top: var(--space-md);
   }
-  summary {
-    min-height: 2.75rem;
-    cursor: pointer;
-    font-weight: 700;
+  .evidence-grid input {
+    width: 100%;
+    margin-top: var(--space-xs);
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    box-sizing: border-box;
   }
-  .storage-warning {
-    margin-block: var(--space-md);
-    padding: var(--space-md);
-    background: var(--color-incident);
-    color: var(--color-incident-ink);
+  .actions-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    margin-top: var(--space-xl);
   }
   .workspace__message {
-    min-height: 1lh;
-    font-weight: 700;
-  }
-  @media (max-width: 42rem) {
-    .workspace {
-      margin-inline: calc(var(--space-md) * -1);
-      padding-inline: var(--space-md);
-      border-inline: 0;
-      box-shadow: none;
-    }
-    .evidence-grid {
-      grid-template-columns: 1fr;
-    }
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    margin-top: var(--space-sm);
+    color: #10b981;
   }
 </style>

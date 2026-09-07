@@ -1,3 +1,7 @@
+---
+
+---
+
 <section class="simulator panel" data-dag-lab>
   <header><span class="mono-label">WorkflowDagLab</span><h2>Jobs, needs y concurrencia</h2></header>
   <div class="dag">
@@ -11,24 +15,26 @@
   <p data-dag-status aria-live="polite">Selecciona un job para ver cuándo puede comenzar.</p>
 </section>
 <script>
-  const root = document.querySelector<HTMLElement>('[data-dag-lab]');
-  if (root) {
+  document.querySelectorAll<HTMLElement>('[data-dag-lab]').forEach((root) => {
     const deps: Record<string, string[]> = {
       lint: [],
       test: [],
       image: ['lint', 'test'],
       deploy: ['image'],
     };
+    const status = root.querySelector<HTMLElement>('[data-dag-status]');
+    if (!status) return;
+
     root.addEventListener('click', (event) => {
       const job = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-job]')?.dataset
         .job;
       if (!job) return;
-      root.querySelector('[data-dag-status]')!.textContent =
+      status.textContent =
         (deps[job]?.length ?? 0) > 0
           ? `${job} espera a ${deps[job]?.join(' y ')}. El orden visual no reemplaza needs.`
           : `${job} puede iniciar cuando el evento crea el run y existe un runner.`;
     });
-  }
+  });
 </script>
 <style>
   header {

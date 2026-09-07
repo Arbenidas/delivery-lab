@@ -2,13 +2,17 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const prefix = z.enum(['O', 'G', 'Y', 'J', 'Q', 'D', 'A', 'C', 'CAP']);
+const prefix = z.enum(['O', 'G', 'Y', 'J', 'Q', 'D', 'A', 'C', 'CAP', 'F', 'P', 'AUTH', 'FLUT']);
 const moduleId = z
   .string()
-  .regex(/^(O00|G0[0-9]|Y0[0-1]|J0[0-9]|Q0[0-5]|D0[0-3]|A0[0-9]|C(?:0[0-9]|10)|CAP00)$/);
+  .regex(
+    /^(O00|G0[0-9]|Y0[0-1]|J0[0-9]|Q0[0-5]|D0[0-3]|A0[0-9]|C(?:0[0-9]|10)|CAP00|F0[0-1]|P0[0-2]|AUTH0[0-2]|FLUT0[0-9])$/,
+  );
 const lessonId = z
   .string()
-  .regex(/^(O00|G0[0-9]|Y0[0-1]|J0[0-9]|Q0[0-5]|D0[0-3]|A0[0-9]|C(?:0[0-9]|10)|CAP00)-L0[1-3]$/);
+  .regex(
+    /^(O00|G0[0-9]|Y0[0-1]|J0[0-9]|Q0[0-5]|D0[0-3]|A0[0-9]|C(?:0[0-9]|10)|CAP00|F0[0-1]|P0[0-2]|AUTH0[0-2]|FLUT0[0-9])-L0[1-3]$/,
+  );
 
 const modules = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/content/modules' }),
@@ -45,6 +49,10 @@ const visualization = z
       'docker-layers',
       'cloud-run-revision',
       'release-flow',
+      'http-inspector',
+      'arch-decision',
+      'jwt-inspector',
+      'flutter-widget',
     ]),
     fixture: z.string().min(1),
   })
@@ -80,6 +88,8 @@ const activity = z.object({
     'explain',
     'deploy',
     'transfer',
+    'observe',
+    'verify',
   ]),
   prompt: z.string().min(1),
   hints: z.array(z.string().min(1)).max(3),

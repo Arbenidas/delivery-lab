@@ -1,0 +1,24 @@
+{
+  "id": "FLUT08",
+  "prefix": "FLUT",
+  "order": 71,
+  "delivery": 2,
+  "slug": "gestion-de-estado-de-setstate-a-riverpod-y-bloc",
+  "title": "Gestión de estado: de setState a Riverpod y BLoC",
+  "summary": "Estado efímero vs global, Riverpod 3.x (@riverpod, AsyncValue), optimización con select y comparativa con BLoC/Cubit.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT07"
+  ],
+  "lessonIds": [
+    "FLUT08-L01",
+    "FLUT08-L02",
+    "FLUT08-L03"
+  ],
+  "competencies": [
+    "Riverpod",
+    "State Management",
+    "BLoC"
+  ]
+}

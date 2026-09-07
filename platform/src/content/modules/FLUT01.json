@@ -1,0 +1,24 @@
+{
+  "id": "FLUT01",
+  "prefix": "FLUT",
+  "order": 64,
+  "delivery": 2,
+  "slug": "colecciones-y-poo-en-dart",
+  "title": "Colecciones y POO en Dart",
+  "summary": "Estructuras de datos (List, Map, Set), clases, constructores nombrados/factory, herencia y Mixins.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT00"
+  ],
+  "lessonIds": [
+    "FLUT01-L01",
+    "FLUT01-L02",
+    "FLUT01-L03"
+  ],
+  "competencies": [
+    "Dart",
+    "Colecciones",
+    "POO"
+  ]
+}

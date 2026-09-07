@@ -1,0 +1,24 @@
+{
+  "id": "FLUT04",
+  "prefix": "FLUT",
+  "order": 67,
+  "delivery": 2,
+  "slug": "el-arbol-de-widgets-y-widgets-fundamentales",
+  "title": "El árbol de widgets y widgets fundamentales",
+  "summary": "StatelessWidget vs StatefulWidget, los 3 árboles de Flutter, Text, Buttons, Images e Iconos.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT03"
+  ],
+  "lessonIds": [
+    "FLUT04-L01",
+    "FLUT04-L02",
+    "FLUT04-L03"
+  ],
+  "competencies": [
+    "Flutter",
+    "Widgets",
+    "Ciclo de Vida"
+  ]
+}

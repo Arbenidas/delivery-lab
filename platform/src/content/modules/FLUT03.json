@@ -1,0 +1,24 @@
+{
+  "id": "FLUT03",
+  "prefix": "FLUT",
+  "order": 66,
+  "delivery": 2,
+  "slug": "entorno-movil-flutter-cli-y-proyectos",
+  "title": "Entorno móvil, Flutter CLI y proyectos",
+  "summary": "Ecosistema Android/iOS, diagnóstico con flutter doctor, anatomía del proyecto y Hot Reload vs Hot Restart.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT02"
+  ],
+  "lessonIds": [
+    "FLUT03-L01",
+    "FLUT03-L02",
+    "FLUT03-L03"
+  ],
+  "competencies": [
+    "Flutter CLI",
+    "Entorno Móvil",
+    "Tooling"
+  ]
+}

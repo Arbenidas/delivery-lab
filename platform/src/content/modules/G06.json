@@ -1,7 +1,7 @@
 {
   "id": "G06",
   "prefix": "G",
-  "order": 7,
+  "order": 9,
   "delivery": 1,
   "slug": "rebase-cherry-pick-y-stash",
   "title": "Rebase, cherry-pick y stash",

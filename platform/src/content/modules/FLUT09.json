@@ -1,0 +1,25 @@
+{
+  "id": "FLUT09",
+  "prefix": "FLUT",
+  "order": 72,
+  "delivery": 2,
+  "slug": "apis-con-dio-almacenamiento-local-y-calidad",
+  "title": "APIs con Dio, almacenamiento local y calidad",
+  "summary": "Cliente Dio, interceptores Bearer JWT, Hive, flutter_secure_storage, Delivery Tracker App, testWidgets y DevTools.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT08"
+  ],
+  "lessonIds": [
+    "FLUT09-L01",
+    "FLUT09-L02",
+    "FLUT09-L03"
+  ],
+  "competencies": [
+    "Dio",
+    "Hive",
+    "Testing",
+    "DevTools"
+  ]
+}

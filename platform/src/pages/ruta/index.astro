@@ -2,89 +2,429 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ModuleCard from '../../components/ModuleCard.astro';
+
 const modules = (await getCollection('modules')).sort((a, b) => a.data.order - b.data.order);
-const deliveries = [
+
+const tracks = [
   {
-    id: 1,
-    title: 'Git y YAML',
-    promise: 'Leer repositorios, resolver incidentes y explicar un workflow como árbol.',
+    id: 'fundamentos',
+    number: '01',
+    icon: '🚀',
+    title: 'Fundamentos de Desarrollo y Arquitectura de Software',
+    summary:
+      'Aprende a estructurar sistemas reales: diferencias objetivas entre monolitos modulares, microservicios y serverless, principios 12-factor y criterios para seleccionar tecnologías sin fanatismo.',
+    estimatedHours: '7 h',
+    moduleIds: ['F00', 'F01', 'O00'],
   },
   {
-    id: 2,
-    title: 'Java y Quarkus',
-    promise: 'Construir una API stateless con Java 21 y Quarkus LTS.',
+    id: 'http-postman',
+    number: '02',
+    icon: '🌐',
+    title: 'Protocolo HTTP y Testing Profesional con Postman',
+    summary:
+      'Comprende el protocolo de la web a fondo: métodos, códigos de estado y cabeceras. Diseña colecciones de pruebas en Postman con aserciones automatizadas y ejecución headless con Newman en CI/CD.',
+    estimatedHours: '9 h',
+    moduleIds: ['P00', 'P01', 'P02'],
   },
   {
-    id: 3,
-    title: 'Docker y GitHub Actions',
-    promise: 'Crear una imagen reproducible y un CI seguro.',
+    id: 'auth',
+    number: '03',
+    icon: '🔐',
+    title: 'Autenticación, JWT, OAuth 2.0 y Seguridad en APIs',
+    summary:
+      'Domina la seguridad moderna: diferencias entre sesiones y tokens stateless, anatomía y verificación de JWTs con HMAC, flujos OAuth 2.0 con PKCE, OpenID Connect y control de acceso RBAC.',
+    estimatedHours: '9 h',
+    moduleIds: ['AUTH00', 'AUTH01', 'AUTH02'],
   },
   {
-    id: 4,
-    title: 'Cloud Run y capstone',
-    promise: 'Desplegar por digest, observar revisiones y practicar rollback.',
+    id: 'git-yaml',
+    number: '04',
+    icon: '🌿',
+    title: 'Control de Versiones con Git y Sintaxis YAML',
+    summary:
+      'El modelo mental de tres zonas de Git: working tree, index y HEAD. Ramas, resolución de conflictos, rebase, reflog de rescate y estructura de árboles de datos YAML sin ambigüedades.',
+    estimatedHours: '25 h',
+    moduleIds: ['G00', 'G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09', 'Y00', 'Y01'],
+  },
+  {
+    id: 'backend',
+    number: '05',
+    icon: '☕',
+    title: 'Backend Profesional con Java 21 y Quarkus LTS',
+    summary:
+      'Java moderno (records, virtual threads, streams) y construcción de microservicios con Quarkus: endpoints REST, inyección CDI, DTOs, validación y empaquetado nativo eficiente.',
+    estimatedHours: '40 h',
+    moduleIds: [
+      'J00',
+      'J01',
+      'J02',
+      'J03',
+      'J04',
+      'J05',
+      'J06',
+      'J07',
+      'J08',
+      'J09',
+      'Q00',
+      'Q01',
+      'Q02',
+      'Q03',
+      'Q04',
+      'Q05',
+    ],
+  },
+  {
+    id: 'docker-ci',
+    number: '06',
+    icon: '🐳',
+    title: 'Contenedores y CI/CD con Docker y GitHub Actions',
+    summary:
+      'Creación de imágenes reproducibles con Dockerfiles multi-stage, usuarios no-root y SBOM. Automatización de pruebas y compilación con workflows DAG, secretos y pinning de acciones.',
+    estimatedHours: '32 h',
+    moduleIds: [
+      'D00',
+      'D01',
+      'D02',
+      'D03',
+      'A00',
+      'A01',
+      'A02',
+      'A03',
+      'A04',
+      'A05',
+      'A06',
+      'A07',
+      'A08',
+      'A09',
+    ],
+  },
+  {
+    id: 'cloud-run',
+    number: '07',
+    icon: '☁️',
+    title: 'Despliegue en la Nube con Google Cloud Run y Capstone',
+    summary:
+      'Operación real en Google Cloud: autenticación con Workload Identity Federation, despliegue inmutable por digest, división de tráfico entre revisiones, observabilidad y proyecto final.',
+    estimatedHours: '30 h',
+    moduleIds: [
+      'C00',
+      'C01',
+      'C02',
+      'C03',
+      'C04',
+      'C05',
+      'C06',
+      'C07',
+      'C08',
+      'C09',
+      'C10',
+      'CAP00',
+    ],
+  },
+  {
+    id: 'flutter',
+    number: '08',
+    icon: '📱',
+    title: 'Escuela de Flutter & Dart: Desarrollo Móvil & Multiplataforma',
+    summary:
+      'Aprende desde los cimientos absolutos de Dart (variables, tipos, OOP, Mixins, asincronía) hasta el ecosistema móvil, widgets fundamentales, layouts declarativos, formularios, GoRouter, Riverpod 3.x y el proyecto guiado Delivery Tracker App conectado a la API de Quarkus.',
+    estimatedHours: '35 h',
+    moduleIds: [
+      'FLUT00',
+      'FLUT01',
+      'FLUT02',
+      'FLUT03',
+      'FLUT04',
+      'FLUT05',
+      'FLUT06',
+      'FLUT07',
+      'FLUT08',
+      'FLUT09',
+    ],
   },
 ];
 ---
 
 <BaseLayout
-  title="Ruta completa — Delivery Lab"
-  description="55 módulos desde Git hasta despliegues seguros en Cloud Run."
+  title="Rutas de Aprendizaje y Cursos — Delivery Lab"
+  description="8 rutas temáticas estructuradas: desde fundamentos, HTTP y Flutter hasta despliegues seguros en Google Cloud Run."
 >
-  <header class="route-head">
-    <span class="status-chip status-chip--available">Ruta completa abierta</span>
-    <h1>Cuatro entregas. Una cadena de evidencia.</h1>
-    <p>
-      Cada módulo contiene un modelo mental, un laboratorio guiado y un incidente. Avanza en orden:
-      los prerrequisitos conectan Git con el despliegue final.
+  <header class="route-hero">
+    <div class="hero-chip-row">
+      <span class="status-chip status-chip--available">Catálogo Completo Abierto</span>
+      <span class="mono-label">73 módulos · 219 lecciones interactivas</span>
+    </div>
+    <h1>Rutas de Aprendizaje y Cursos Especializados</h1>
+    <p class="hero-desc">
+      Aprende conceptos, metodologías y estándares de producción con laboratorios visuales y
+      práctica activa. Elige tu especialidad o avanza linealmente desde la primera ruta.
     </p>
-  </header>
-  {
-    deliveries.map((delivery) => (
-      <section class="delivery" id={`entrega-${delivery.id}`}>
-        <header>
-          <>
-            <h2>{delivery.title}</h2>
-            <p>{delivery.promise}</p>
-          </>
-        </header>
-        <div class="module-grid">
-          {modules
-            .filter((module) => module.data.delivery === delivery.id)
-            .map((module) => (
-              <ModuleCard module={module.data} />
-            ))}
+
+    <div class="guide-box panel">
+      <div class="guide-title">
+        <span class="guide-icon">🧭</span>
+        <strong>¿Por dónde empezar?</strong>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <span class="track-badge">Paso 1: Fundamentos</span>
+          <p>
+            Comienza por <strong>Fundamentos y Arquitectura (F00)</strong> para entender cómo pensar en
+            sistemas, modularidad y trade-offs técnicos antes de tirar código.
+          </p>
         </div>
-      </section>
-    ))
-  }
+        <div class="guide-item">
+          <span class="track-badge">Paso 2: Comunicación</span>
+          <p>
+            Continúa con <strong>Protocolo HTTP y Postman (P00)</strong> para dominar cómo se comunican
+            las APIs modernas y cómo probarlas profesionalmente.
+          </p>
+        </div>
+        <div class="guide-item">
+          <span class="track-badge">Paso 3: Seguridad</span>
+          <p>
+            Avanza a <strong>Autenticación y JWT (AUTH00)</strong> para entender por qué las APIs seguras
+            utilizan tokens firmados y flujos OAuth 2.0.
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filter tabs -->
+  <nav class="filter-bar" aria-label="Filtro de rutas de aprendizaje">
+    <span class="mono-label filter-label">Filtrar ruta:</span>
+    <div class="filter-pills">
+      <button type="button" class="filter-pill active" data-filter="all">Todas las rutas</button>
+      {
+        tracks.map((t) => (
+          <button type="button" class="filter-pill" data-filter={t.id}>
+            <span>{t.icon}</span> {t.title.split(' ')[0]} {t.title.split(' ')[1] || ''}
+          </button>
+        ))
+      }
+    </div>
+  </nav>
+
+  <div class="tracks-container">
+    {
+      tracks.map((track) => {
+        const trackModules = modules.filter((m) => track.moduleIds.includes(m.data.id));
+        return (
+          <section class="track-section" id={`track-${track.id}`} data-track={track.id}>
+            <header class="track-header">
+              <div class="track-header__meta">
+                <span class="track-num mono-label">Ruta {track.number}</span>
+                <span class="track-hours mono-label">⏱️ {track.estimatedHours} estimadas</span>
+                <span class="track-count mono-label">📚 {trackModules.length} módulos</span>
+              </div>
+              <div class="track-title-row">
+                <span class="track-large-icon">{track.icon}</span>
+                <h2>{track.title}</h2>
+              </div>
+              <p class="track-summary">{track.summary}</p>
+            </header>
+
+            <div class="module-grid">
+              {trackModules.map((module) => (
+                <ModuleCard module={module.data} />
+              ))}
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
 </BaseLayout>
 
+<script>
+  // Client-side filter pills
+  const pills = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+  const sections = document.querySelectorAll<HTMLElement>('.track-section');
+
+  pills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      pills.forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+
+      const filter = pill.dataset.filter;
+      sections.forEach((sec) => {
+        if (filter === 'all' || sec.dataset.track === filter) {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
 <style>
-  .route-head {
+  .route-hero {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-lg);
-    padding-block: var(--space-xl) var(--space-3xl);
+    gap: var(--space-md);
+    padding-block: var(--space-xl) var(--space-2xl);
   }
-  .route-head p {
+  .hero-chip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .route-hero h1 {
+    margin: 0;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    line-height: 1.05;
+  }
+  .hero-desc {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    max-width: 65ch;
+    margin: 0;
+  }
+
+  .guide-box {
+    margin-top: var(--space-lg);
+    padding: var(--space-lg);
+    background: var(--color-paper-2);
+    border: var(--line) solid var(--color-ink);
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .guide-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 1.15rem;
+    margin-bottom: var(--space-md);
+  }
+  .guide-icon {
     font-size: 1.3rem;
   }
-  .delivery {
-    padding-block: var(--space-3xl);
-    border-top: var(--line) solid var(--color-ink);
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-md);
   }
-  .delivery > header {
-    max-width: 54rem;
+  .guide-item {
+    background: var(--color-paper);
+    padding: var(--space-md);
+    border: 1px solid var(--color-rule);
+    border-radius: 4px;
+  }
+  .track-badge {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: var(--space-xs);
+  }
+  .guide-item p {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .filter-bar {
+    position: sticky;
+    top: var(--banner-height);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--color-paper);
+    border-block: var(--line) solid var(--color-ink);
+    margin-bottom: var(--space-2xl);
+    overflow-x: auto;
+  }
+  .filter-label {
+    white-space: nowrap;
+  }
+  .filter-pills {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: nowrap;
+  }
+  .filter-pill {
+    white-space: nowrap;
+    border: 1px solid var(--color-ink);
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .filter-pill:hover {
+    background: var(--color-paper);
+  }
+  .filter-pill.active {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-weight: bold;
+  }
+
+  .tracks-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xl);
+    padding-bottom: var(--space-3xl);
+  }
+  .track-section {
+    border-top: 2px solid var(--color-ink);
+    padding-top: var(--space-xl);
+  }
+  .track-header {
+    max-width: 58rem;
     margin-bottom: var(--space-xl);
   }
-  .delivery > header p {
-    font-size: 1.15rem;
+  .track-header__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
   }
+  .track-num {
+    font-weight: bold;
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+  }
+  .track-title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-block: var(--space-xs);
+  }
+  .track-large-icon {
+    font-size: 2rem;
+  }
+  .track-title-row h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+  }
+  .track-summary {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    margin: var(--space-xs) 0 0;
+    color: var(--color-ink-muted, inherit);
+  }
+
   .module-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     gap: var(--space-lg);
   }
 </style>

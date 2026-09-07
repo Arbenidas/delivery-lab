@@ -1,0 +1,624 @@
+---
+interface Props {
+  fixture?: string;
+}
+const { fixture = 'general' } = Astro.props;
+---
+
+<section class="simulator panel" data-http-lab data-fixture={fixture}>
+  <header class="http-head">
+    <div>
+      <span class="mono-label">Simulador Interactivo</span>
+      <h2>Laboratorio HTTP y Postman Runner</h2>
+    </div>
+    <output data-status-pill class="status-pill status-pill--idle">Listo</output>
+  </header>
+  <p class="sim-desc">
+    Postman es el cliente HTTP estándar de la industria para explorar y probar APIs. Selecciona un
+    escenario preconfigurado o edita la petición manualmente para ver cómo viajan los headers, cómo
+    responde el servidor y cómo se evalúan las aserciones de prueba en JavaScript.
+  </p>
+
+  <div class="preset-bar">
+    <span class="mono-label">Escenarios de prueba:</span>
+    <button type="button" class="button button--quiet preset-btn" data-preset="health"
+      >🟢 GET /health (200 OK)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="create"
+      >📦 POST /pedidos (201 Created)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="unauth"
+      >🔒 GET /admin (401 Sin Token)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="auth"
+      >🔑 GET /admin (200 Con Bearer)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="notfound"
+      >🔍 GET /usuarios/999 (404 Not Found)</button
+    >
+  </div>
+
+  <div class="http-workbench">
+    <div class="http-section request-panel">
+      <div class="panel-header">
+        <span class="mono-label">Petición HTTP (Request)</span>
+      </div>
+      <div class="request-bar">
+        <select data-method aria-label="Método HTTP">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+        <input
+          type="text"
+          data-url
+          value="/api/v1/health"
+          aria-label="URL del endpoint"
+          placeholder="/api/v1/..."
+        />
+        <button type="button" data-send class="button button--accent send-btn">
+          <span>Enviar</span> ➔
+        </button>
+      </div>
+
+      <div class="headers-selector">
+        <span class="mono-label">Cabeceras Activas (Headers)</span>
+        <label class="header-checkbox">
+          <input type="checkbox" data-header-auth />
+          <span><code>Authorization: Bearer token_jwt_firmado_ok</code></span>
+        </label>
+        <label class="header-checkbox">
+          <input type="checkbox" data-header-json checked />
+          <span><code>Content-Type: application/json</code></span>
+        </label>
+      </div>
+
+      <div class="body-editor" data-body-container>
+        <label for="http-body-input" class="mono-label"
+          >Cuerpo de la Petición (Request Body JSON)</label
+        >
+        <textarea id="http-body-input" data-body rows="5" spellcheck="false"
+          >{
+            `{
+  "producto": "Guía Quarkus Cloud Native",
+  "cantidad": 1,
+  "destinatario": "dev@deliverylab.com"
+}`
+          }</textarea
+        >
+      </div>
+    </div>
+
+    <div class="http-section response-panel">
+      <div class="panel-header">
+        <span class="mono-label">Respuesta del Servidor (Response)</span>
+      </div>
+      <div class="response-status-bar">
+        <div class="status-badge" data-res-status>200 OK</div>
+        <div class="res-meta">
+          <span class="latency" data-res-time>24 ms</span>
+          <span class="size-badge" data-res-size>412 B</span>
+        </div>
+      </div>
+
+      <div class="response-body">
+        <span class="mono-label">Cuerpo de Respuesta (JSON)</span>
+        <pre><code data-res-body>Cargando...</code></pre>
+      </div>
+
+      <div class="test-results">
+        <div class="test-header">
+          <span class="mono-label">Postman Test Script Runner</span>
+          <span class="test-summary" data-test-summary>Tests: 2 pasados</span>
+        </div>
+        <ul class="assertion-list" data-assertions>
+          <!-- Live generated assertions -->
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-http-lab]').forEach((root) => {
+    const methodSelect = root.querySelector<HTMLSelectElement>('[data-method]');
+    const urlInput = root.querySelector<HTMLInputElement>('[data-url]');
+    const authHeader = root.querySelector<HTMLInputElement>('[data-header-auth]');
+    const sendBtn = root.querySelector<HTMLButtonElement>('[data-send]');
+    const statusPill = root.querySelector<HTMLElement>('[data-status-pill]');
+    const resStatus = root.querySelector<HTMLElement>('[data-res-status]');
+    const resTime = root.querySelector<HTMLElement>('[data-res-time]');
+    const resSize = root.querySelector<HTMLElement>('[data-res-size]');
+    const resBody = root.querySelector<HTMLElement>('[data-res-body]');
+    const assertionsContainer = root.querySelector<HTMLElement>('[data-assertions]');
+    const testSummary = root.querySelector<HTMLElement>('[data-test-summary]');
+    const bodyInput = root.querySelector<HTMLTextAreaElement>('[data-body]');
+
+    if (
+      !methodSelect ||
+      !urlInput ||
+      !authHeader ||
+      !sendBtn ||
+      !statusPill ||
+      !resStatus ||
+      !resTime ||
+      !resBody ||
+      !assertionsContainer
+    )
+      return;
+
+    const runRequest = () => {
+      const method = methodSelect.value;
+      const url = urlInput.value.trim();
+      const hasAuth = authHeader.checked;
+
+      let code: number;
+      let text: string;
+      let payload: Record<string, unknown>;
+      let tests: Array<{ title: string; pass: boolean; details: string }>;
+
+      // Determine simulated response based on request
+      if (url.includes('admin') || url.includes('secure') || url.includes('auth')) {
+        if (!hasAuth) {
+          code = 401;
+          text = 'Unauthorized';
+          payload = {
+            timestamp: new Date().toISOString(),
+            status: 401,
+            error: 'Unauthorized',
+            message: 'Falta cabecera Authorization: Bearer <token> válida',
+            path: url,
+          };
+          tests = [
+            {
+              title: 'Status code es 200 OK',
+              pass: false,
+              details: `Esperado 200, recibido ${code}`,
+            },
+            {
+              title: 'Cabecera de autenticación provista',
+              pass: false,
+              details: 'Header Authorization no enviado',
+            },
+            {
+              title: 'Respuesta contiene mensaje de error',
+              pass: true,
+              details: 'Error 401 documentado en payload',
+            },
+          ];
+        } else {
+          code = 200;
+          text = 'OK';
+          payload = {
+            authenticated: true,
+            usuario: 'analista.cloud@deliverylab.com',
+            roles: ['admin', 'operator'],
+            scopes: ['read:all', 'write:deployments'],
+            mensaje: 'Acceso autorizado al panel de control de producción',
+          };
+          tests = [
+            { title: 'Status code es 200 OK', pass: true, details: 'Recibido 200 OK' },
+            {
+              title: 'Token JWT validado por el servidor',
+              pass: true,
+              details: 'Claim sub y roles extraídos correctamente',
+            },
+            {
+              title: 'Permisos suficientes para el recurso',
+              pass: true,
+              details: 'Rol admin presente',
+            },
+          ];
+        }
+      } else if (method === 'POST') {
+        code = 201;
+        text = 'Created';
+        let parsedBody: unknown;
+        try {
+          parsedBody = JSON.parse(bodyInput?.value || '{}');
+        } catch {
+          parsedBody = { error: 'Payload recibido' };
+        }
+        payload = {
+          id: 'ord_984719',
+          creadoEn: new Date().toISOString(),
+          estado: 'PENDIENTE_ENVIO',
+          datos: parsedBody,
+        };
+        tests = [
+          { title: 'Status code es 201 Created', pass: true, details: 'Recibido 201' },
+          {
+            title: 'Objeto creado contiene ID generado',
+            pass: true,
+            details: 'id ord_984719 presente',
+          },
+          {
+            title: 'Header Location apunta al nuevo recurso',
+            pass: true,
+            details: 'Location: /api/v1/pedidos/ord_984719',
+          },
+        ];
+      } else if (method === 'DELETE') {
+        code = 204;
+        text = 'No Content';
+        payload = {};
+        tests = [
+          {
+            title: 'Status code es 204 No Content',
+            pass: true,
+            details: 'Recurso eliminado satisfactoriamente',
+          },
+          { title: 'Cuerpo de respuesta vacío', pass: true, details: 'Longitud de cuerpo 0 bytes' },
+        ];
+      } else if (url.includes('999') || url.includes('notfound') || url.includes('missing')) {
+        code = 404;
+        text = 'Not Found';
+        payload = {
+          timestamp: new Date().toISOString(),
+          status: 404,
+          error: 'Not Found',
+          message: 'El recurso solicitado no existe en la base de datos',
+          path: url,
+        };
+        tests = [
+          {
+            title: 'Status code es 200 OK',
+            pass: false,
+            details: `Esperado 200, recibido ${code}`,
+          },
+          {
+            title: 'Manejo adecuado de recurso inexistente',
+            pass: true,
+            details: 'Devuelve formato de error estándar RFC 7807',
+          },
+        ];
+      } else {
+        code = 200;
+        text = 'OK';
+        payload = {
+          status: 'UP',
+          version: '1.0.0-LTS',
+          uptime: '4d 12h 30m',
+          servicios: {
+            database: 'HEALTHY',
+            cache: 'HEALTHY',
+            storage: 'HEALTHY',
+          },
+        };
+        tests = [
+          { title: 'Status code es 200 OK', pass: true, details: 'Recibido 200 OK' },
+          { title: 'Servicio reporta estado UP', pass: true, details: 'status === "UP"' },
+          {
+            title: 'Tiempo de respuesta menor a 50ms',
+            pass: true,
+            details: 'Latencia simulada dentro del SLA',
+          },
+        ];
+      }
+
+      const isSuccess = code >= 200 && code < 300;
+      const isClientError = code >= 400 && code < 500;
+      const pillClass = isSuccess
+        ? 'status-pill--success'
+        : isClientError
+          ? 'status-pill--warn'
+          : 'status-pill--error';
+      const badgeClass = isSuccess
+        ? 'status-badge--success'
+        : isClientError
+          ? 'status-badge--warn'
+          : 'status-badge--error';
+
+      statusPill.textContent = `${code} ${text}`;
+      statusPill.className = `status-pill ${pillClass}`;
+
+      resStatus.textContent = `${code} ${text}`;
+      resStatus.className = `status-badge ${badgeClass}`;
+
+      const latencyMs = Math.floor(Math.random() * 20 + 12);
+      resTime.textContent = `${latencyMs} ms`;
+
+      const jsonString =
+        Object.keys(payload).length > 0
+          ? JSON.stringify(payload, null, 2)
+          : '(Cuerpo de respuesta vacío - 204 No Content)';
+      resBody.textContent = jsonString;
+
+      if (resSize) {
+        resSize.textContent = `${new TextEncoder().encode(jsonString).length} B`;
+      }
+
+      const passCount = tests.filter((t) => t.pass).length;
+      if (testSummary) {
+        testSummary.textContent = `${passCount}/${tests.length} tests pasados`;
+        testSummary.className = `test-summary ${passCount === tests.length ? 'test-summary--all-pass' : 'test-summary--some-fail'}`;
+      }
+
+      assertionsContainer.innerHTML = tests
+        .map(
+          (t) => `
+        <li class="assertion-item ${t.pass ? 'pass' : 'fail'}">
+          <span class="badge">${t.pass ? 'PASS' : 'FAIL'}</span>
+          <div class="assertion-text">
+            <strong>pm.test("${t.title}")</strong>
+            <small>${t.details}</small>
+          </div>
+        </li>
+      `,
+        )
+        .join('');
+    };
+
+    sendBtn.addEventListener('click', runRequest);
+
+    // Preset buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (preset === 'health') {
+          methodSelect.value = 'GET';
+          urlInput.value = '/api/v1/health';
+          authHeader.checked = false;
+        } else if (preset === 'create') {
+          methodSelect.value = 'POST';
+          urlInput.value = '/api/v1/pedidos';
+          authHeader.checked = false;
+        } else if (preset === 'unauth') {
+          methodSelect.value = 'GET';
+          urlInput.value = '/api/v1/admin/usuarios';
+          authHeader.checked = false;
+        } else if (preset === 'auth') {
+          methodSelect.value = 'GET';
+          urlInput.value = '/api/v1/admin/usuarios';
+          authHeader.checked = true;
+        } else if (preset === 'notfound') {
+          methodSelect.value = 'GET';
+          urlInput.value = '/api/v1/usuarios/999';
+          authHeader.checked = false;
+        }
+        runRequest();
+      });
+    });
+
+    // Run automatically on load
+    runRequest();
+  });
+</script>
+
+<style>
+  .http-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+  .sim-desc {
+    padding-inline: var(--space-lg);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--color-paper-2);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .preset-btn {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-ink);
+  }
+  .status-pill--success {
+    background: #10b981;
+    color: #fff;
+  }
+  .status-pill--warn {
+    background: #f59e0b;
+    color: #fff;
+  }
+  .status-pill--error {
+    background: #ef4444;
+    color: #fff;
+  }
+  .status-pill--idle {
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+  }
+  .http-workbench {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: var(--line) solid var(--color-ink);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+  }
+  .http-section {
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .request-panel {
+    border-right: var(--line) solid var(--color-ink);
+  }
+  .request-bar {
+    display: flex;
+    gap: var(--space-xs);
+  }
+  .request-bar select {
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+    border: var(--line) solid var(--color-console-ink);
+    font-family: var(--font-mono);
+    font-weight: bold;
+    padding: 0.45rem 0.6rem;
+    border-radius: 3px;
+  }
+  .request-bar input {
+    flex: 1;
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+    border: var(--line) solid var(--color-console-ink);
+    font-family: var(--font-mono);
+    padding: 0.45rem 0.6rem;
+    border-radius: 3px;
+  }
+  .send-btn {
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .headers-selector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    font-size: 0.85rem;
+    background: var(--color-console-2);
+    padding: var(--space-sm);
+    border-radius: 4px;
+    border: 1px solid var(--color-console-ink);
+  }
+  .header-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    cursor: pointer;
+  }
+  .body-editor textarea {
+    width: 100%;
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+    border: var(--line) solid var(--color-console-ink);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: var(--space-sm);
+    box-sizing: border-box;
+    border-radius: 3px;
+  }
+  .response-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-console-ink);
+  }
+  .status-badge {
+    font-family: var(--font-mono);
+    font-weight: bold;
+    font-size: 1.15rem;
+  }
+  .status-badge--success {
+    color: #34d399;
+  }
+  .status-badge--warn {
+    color: #fbbf24;
+  }
+  .status-badge--error {
+    color: #f87171;
+  }
+  .res-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+  .response-body pre {
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    padding: var(--space-sm);
+    min-height: 8rem;
+    max-height: 14rem;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    margin: 0;
+    border-radius: 3px;
+  }
+  .test-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-xs);
+  }
+  .test-summary {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+  }
+  .test-summary--all-pass {
+    background: #065f46;
+    color: #34d399;
+  }
+  .test-summary--some-fail {
+    background: #7f1d1d;
+    color: #fca5a5;
+  }
+  .assertion-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .assertion-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    padding: 0.4rem 0.6rem;
+    border-radius: 3px;
+    background: var(--color-console-2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .assertion-item .badge {
+    font-size: 0.68rem;
+    font-weight: bold;
+    padding: 0.15rem 0.35rem;
+    border-radius: 2px;
+    margin-top: 0.1rem;
+  }
+  .assertion-item.pass .badge {
+    background: #059669;
+    color: #fff;
+  }
+  .assertion-item.fail .badge {
+    background: #dc2626;
+    color: #fff;
+  }
+  .assertion-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .assertion-text small {
+    opacity: 0.8;
+  }
+
+  @media (max-width: 52rem) {
+    .http-workbench {
+      grid-template-columns: 1fr;
+    }
+    .request-panel {
+      border-right: 0;
+      border-bottom: var(--line) solid var(--color-ink);
+    }
+  }
+</style>

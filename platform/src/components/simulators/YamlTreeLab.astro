@@ -1,101 +1,267 @@
+---
+
+---
+
 <section class="simulator panel" data-yaml-lab>
-  <header>
-    <span class="mono-label">YamlTreeLab</span><h2>De indentación a árbol</h2><p>
-      Edita el YAML y observa datos, no “instrucciones mágicas”.
-    </p>
+  <header class="yaml-head">
+    <div>
+      <span class="mono-label">Simulador Interactivo</span>
+      <h2>Inspector de Árbol Sintáctico YAML</h2>
+    </div>
+    <span class="status-chip status-chip--available" data-yaml-status>YAML Válido</span>
   </header>
-  <div class="yaml-grid">
-    <label
-      >YAML<textarea data-yaml spellcheck="false"
-        >name: CI on: [push] jobs: test: runs-on: ubuntu-latest steps: - run: ./mvnw verify</textarea
-      ></label
+  <p class="sim-desc">
+    YAML no es un formato de texto mágico ni un script: es una serialización jerárquica de <strong
+      >mapas, listas y escalares</strong
+    > delimitados por espacios. Edita el texto o prueba un preset para observar el árbol de datos resultante.
+  </p>
+
+  <div class="preset-bar">
+    <span class="mono-label">Plantillas:</span>
+    <button type="button" class="button button--quiet preset-btn" data-preset="actions"
+      >🐙 GitHub Actions</button
     >
-    <section aria-live="polite">
-      <span class="mono-label">Árbol interpretado</span><pre data-tree><code /></pre><p data-error>
-      </p>
-    </section>
+    <button type="button" class="button button--quiet preset-btn" data-preset="compose"
+      >🐳 Docker Compose</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="quarkus"
+      >☕ Quarkus Config</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="error"
+      >⚠️ Provocar Error de Indentación</button
+    >
+  </div>
+
+  <div class="yaml-grid">
+    <div class="editor-col">
+      <label for="yaml-code-input" class="mono-label">Código Fuente YAML (Editable)</label>
+      <textarea id="yaml-code-input" data-yaml spellcheck="false"
+        >name: CI Delivery Pipeline on: push: branches: - main jobs: build-and-test: runs-on:
+        ubuntu-latest timeout-minutes: 15 steps: - uses: actions/checkout@v4 - name: Compilar con
+        Maven run: ./mvnw verify - name: Empaquetar imagen env: SERVICE: orders-api run: docker
+        build -t app:latest .</textarea
+      >
+    </div>
+
+    <div class="tree-col" aria-live="polite">
+      <div class="panel-header">
+        <span class="mono-label">Árbol de Datos Interpretado</span>
+      </div>
+      <pre data-tree><code class="tree-code" /></pre>
+      <p data-error class="yaml-error-banner"></p>
+    </div>
   </div>
 </section>
+
 <script>
   import { parse } from 'yaml';
-  const root = document.querySelector<HTMLElement>('[data-yaml-lab]');
-  if (root) {
-    const input = root.querySelector<HTMLTextAreaElement>('[data-yaml]')!;
-    const tree = root.querySelector<HTMLElement>('[data-tree] code')!;
-    const error = root.querySelector<HTMLElement>('[data-error]')!;
+
+  document.querySelectorAll<HTMLElement>('[data-yaml-lab]').forEach((root) => {
+    const input = root.querySelector<HTMLTextAreaElement>('[data-yaml]');
+    const tree = root.querySelector<HTMLElement>('[data-tree] code');
+    const error = root.querySelector<HTMLElement>('[data-error]');
+    const statusChip = root.querySelector<HTMLElement>('[data-yaml-status]');
+
+    if (!input || !tree || !error) return;
+
     const render = (value: unknown, depth = 0): string => {
       const pad = '  '.repeat(depth);
-      if (Array.isArray(value))
+      if (Array.isArray(value)) {
+        if (value.length === 0) return `${pad}[] (Lista vacía)`;
         return value
           .map((item, index) => `${pad}├─ [${index}]\n${render(item, depth + 1)}`)
           .join('\n');
-      if (value && typeof value === 'object')
-        return Object.entries(value)
+      }
+      if (value && typeof value === 'object') {
+        const entries = Object.entries(value);
+        if (entries.length === 0) return `${pad}{} (Mapa vacío)`;
+        return entries
           .map(
             ([key, item]) =>
-              `${pad}├─ ${key}${typeof item === 'object' ? '' : `: ${String(item)}`}\n${typeof item === 'object' ? render(item, depth + 1) : ''}`,
+              `${pad}├─ 🔑 ${key}${typeof item === 'object' && item !== null ? '' : `: ${String(item)}`}\n${typeof item === 'object' && item !== null ? render(item, depth + 1) : ''}`,
           )
           .join('\n');
-      return `${pad}${String(value)}`;
+      }
+      return `${pad}   📄 ${String(value)}`;
     };
+
     const update = () => {
       try {
-        tree.textContent = render(parse(input.value));
-        error.textContent = 'YAML válido. Falta comprobar el esquema del consumidor.';
+        const parsed = parse(input.value);
+        tree.textContent = render(parsed);
+        error.textContent = '✅ YAML válido. Estructura sintáctica jerárquica procesada con éxito.';
+        error.className = 'yaml-error-banner yaml-error-banner--success';
+        if (statusChip) {
+          statusChip.textContent = 'YAML Válido';
+          statusChip.className = 'status-chip status-chip--available';
+        }
       } catch (cause) {
-        tree.textContent = '';
-        error.textContent = `No se pudo construir el árbol: ${cause instanceof Error ? cause.message : 'error desconocido'}`;
+        tree.textContent = '(Árbol no disponible por error de análisis)';
+        error.textContent = `❌ Error de sintaxis YAML: ${cause instanceof Error ? cause.message : 'error desconocido'}`;
+        error.className = 'yaml-error-banner yaml-error-banner--error';
+        if (statusChip) {
+          statusChip.textContent = 'Error Sintaxis';
+          statusChip.className = 'status-chip status-chip--blocked';
+        }
       }
     };
+
     input.addEventListener('input', update);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        if (preset === 'actions') {
+          input.value = `name: CI Delivery Pipeline
+on:
+  push:
+    branches:
+      - main
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./mvnw verify`;
+        } else if (preset === 'compose') {
+          input.value = `services:
+  api:
+    image: quarkus/delivery-app:1.0
+    ports:
+      - "8080:8080"
+    environment:
+      QUARKUS_PROFILE: prod
+      DB_HOST: postgres-db
+  postgres-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: delivery_lab
+      POSTGRES_PASSWORD: secret_pass`;
+        } else if (preset === 'quarkus') {
+          input.value = `quarkus:
+  http:
+    port: 8080
+    host: 0.0.0.0
+  datasource:
+    db-kind: postgresql
+    username: app_user
+    jdbc:
+      max-size: 16`;
+        } else if (preset === 'error') {
+          input.value = `name: Pipeline Con Error
+jobs:
+  test:
+  runs-on: ubuntu-latest  # Error: mala indentación
+    steps:
+      - run: echo "Fallo de columna"`;
+        }
+        update();
+      });
+    });
+
     update();
-  }
+  });
 </script>
+
 <style>
-  header {
+  .yaml-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
     padding: var(--space-lg);
   }
-  header p {
-    margin-bottom: 0;
+  .sim-desc {
+    padding-inline: var(--space-lg);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--color-paper-2);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .preset-btn {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.6rem;
   }
   .yaml-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 1fr 1.2fr;
     border-top: var(--line) solid var(--color-ink);
   }
-  label,
-  .yaml-grid section {
+  .editor-col,
+  .tree-col {
     display: flex;
     min-width: 0;
     flex-direction: column;
     gap: var(--space-sm);
     padding: var(--space-lg);
   }
-  label {
-    font-weight: 700;
+  .editor-col {
+    background: var(--color-paper-2);
+  }
+  .tree-col {
+    border-left: var(--line) solid var(--color-ink);
+    background: var(--color-console);
+    color: var(--color-console-ink);
   }
   textarea {
     width: 100%;
-    min-height: 22rem;
+    min-height: 20rem;
     resize: vertical;
-    border: 0;
+    border: var(--line) solid var(--color-ink);
+    border-radius: 4px;
     padding: var(--space-md);
     background: var(--color-console);
     color: var(--color-console-ink);
     font-family: var(--font-mono);
-  }
-  .yaml-grid section {
-    border-left: var(--line) solid var(--color-ink);
+    font-size: 0.85rem;
+    line-height: 1.5;
   }
   pre {
     flex: 1;
     margin: 0;
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    border-radius: 4px;
+    padding: var(--space-md);
+    overflow: auto;
+    max-height: 20rem;
   }
-  @media (max-width: 48rem) {
+  .tree-code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .yaml-error-banner {
+    margin: 0;
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    padding: var(--space-sm);
+    border-radius: 4px;
+  }
+  .yaml-error-banner--success {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid #059669;
+  }
+  .yaml-error-banner--error {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid #dc2626;
+  }
+
+  @media (max-width: 52rem) {
     .yaml-grid {
       grid-template-columns: 1fr;
     }
-    .yaml-grid section {
+    .tree-col {
       border-top: var(--line) solid var(--color-ink);
       border-left: 0;
     }

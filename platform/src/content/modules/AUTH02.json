@@ -1,0 +1,23 @@
+{
+  "id": "AUTH02",
+  "prefix": "AUTH",
+  "order": 36,
+  "delivery": 2,
+  "slug": "seguridad-en-apis-rbac-y-control-de-acceso",
+  "title": "Seguridad en APIs, RBAC y control de acceso",
+  "summary": "Control de acceso por roles, scopes en tokens Bearer y prevención de vulnerabilidades BOLA.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "AUTH01"
+  ],
+  "lessonIds": [
+    "AUTH02-L01",
+    "AUTH02-L02",
+    "AUTH02-L03"
+  ],
+  "competencies": [
+    "RBAC",
+    "seguridad de APIs"
+  ]
+}

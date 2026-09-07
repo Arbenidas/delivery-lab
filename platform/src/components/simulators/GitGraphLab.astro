@@ -1,145 +1,314 @@
+---
+
+---
+
 <section class="simulator panel" data-git-lab>
-  <header>
-    <div><span class="mono-label">GitGraphLab</span><h2>HEAD, ramas y commits</h2></div><output
-      data-status
-      aria-live="polite">HEAD → main → c1</output
-    >
+  <header class="git-head">
+    <div>
+      <span class="mono-label">Simulador Interactivo</span>
+      <h2>Grafo de Commits, Ramas y HEAD</h2>
+    </div>
+    <output data-status class="status-pill status-pill--info">HEAD → main → c1</output>
   </header>
+  <p class="sim-desc">
+    En Git, una rama no es una carpeta ni una copia de archivos: es simplemente un <strong
+      >puntero móvil</strong
+    > a un commit. HEAD indica en qué rama o commit estás posicionado. Observa cómo los commits forman
+    un grafo acíclico dirigido (DAG).
+  </p>
+
   <div class="simulator__body">
-    <svg viewBox="0 0 700 260" role="img" aria-labelledby="git-title git-desc">
-      <title id="git-title">Grafo Git interactivo</title><desc id="git-desc"
-        >Commits en main y feature, unidos por sus padres.</desc
-      >
-      <g data-graph></g>
-    </svg>
+    <div class="svg-viewport">
+      <svg viewBox="0 0 750 240" role="img" aria-labelledby="git-title git-desc" data-git-svg>
+        <title id="git-title">Grafo Git interactivo</title>
+        <desc id="git-desc"
+          >Commits en main y feature, unidos por sus punteros hacia los padres.</desc
+        >
+        <g data-graph></g>
+      </svg>
+    </div>
     <div class="controls">
-      <button type="button" data-action="commit">Commit en rama actual</button><button
-        type="button"
-        data-action="branch">Crear/cambiar feature</button
-      ><button type="button" data-action="merge">Merge a main</button><button
-        type="button"
-        data-action="reset">Reiniciar modelo</button
-      >
+      <button type="button" data-action="commit" class="ctrl-btn">
+        <span>➕ Hacer Commit</span>
+        <small>Crea un nodo en la rama actual</small>
+      </button>
+      <button type="button" data-action="branch" class="ctrl-btn">
+        <span>🌿 Cambiar / Crear Feature</span>
+        <small>Mueve HEAD entre main y feature</small>
+      </button>
+      <button type="button" data-action="merge" class="ctrl-btn">
+        <span>🔀 Merge a Main</span>
+        <small>Crea commit de unión con dos padres</small>
+      </button>
+      <button type="button" data-action="reset" class="ctrl-btn ctrl-btn--reset">
+        <span>🔄 Reiniciar Grafo</span>
+        <small>Volver al commit inicial c1</small>
+      </button>
     </div>
   </div>
   <p class="text-alt" data-text-alt>main contiene c1. HEAD apunta a main.</p>
 </section>
+
 <script>
-  const root = document.querySelector<HTMLElement>('[data-git-lab]');
-  if (root) {
-    let nodes = [{ id: 'c1', branch: 'main', parent: '' }];
-    let branch = 'main';
+  document.querySelectorAll<HTMLElement>('[data-git-lab]').forEach((root) => {
+    interface CommitNode {
+      id: string;
+      branch: 'main' | 'feature';
+      parentIds: string[];
+      step: number;
+    }
+
+    let nodes: CommitNode[] = [{ id: 'c1', branch: 'main', parentIds: [], step: 0 }];
+    let currentBranch: 'main' | 'feature' = 'main';
+    let stepCounter = 0;
+
+    const graph = root.querySelector<SVGGElement>('[data-graph]');
+    const statusOutput = root.querySelector<HTMLElement>('[data-status]');
+    const textAlt = root.querySelector<HTMLElement>('[data-text-alt]');
+    const svg = root.querySelector<SVGSVGElement>('[data-git-svg]');
+
+    if (!graph || !statusOutput || !textAlt) return;
+
     const draw = () => {
-      const graph = root.querySelector<SVGGElement>('[data-graph]');
-      if (!graph) return;
-      graph.innerHTML =
-        nodes
-          .map(
-            (node, index) =>
-              `<g transform="translate(${70 + index * 105} ${node.branch === 'main' ? 80 : 180})"><circle r="25"/><text y="5">${node.id}</text><text class="branch" y="-38">${node.branch}</text></g>`,
-          )
-          .join('') +
-        nodes
-          .slice(1)
-          .map(
-            (node, index) =>
-              `<line x1="${70 + index * 105 + 25}" y1="${nodes[index]?.branch === 'main' ? 80 : 180}" x2="${70 + (index + 1) * 105 - 25}" y2="${node.branch === 'main' ? 80 : 180}"/>`,
-          )
-          .join('');
-      const tip = nodes.filter((node) => node.branch === branch).at(-1) ?? nodes.at(-1);
-      root.querySelector('[data-status]')!.textContent = `HEAD → ${branch} → ${tip?.id}`;
-      root.querySelector('[data-text-alt]')!.textContent =
-        `${nodes.map((node) => `${node.id} en ${node.branch}`).join(', ')}. HEAD apunta a ${branch}.`;
+      // Calculate dynamic positions
+      const startX = 60;
+      const stepWidth = 85;
+      const mainY = 70;
+      const featureY = 165;
+
+      const totalWidth = Math.max(750, startX + (stepCounter + 2) * stepWidth);
+      if (svg) {
+        svg.setAttribute('viewBox', `0 0 ${totalWidth} 240`);
+      }
+
+      let svgContent = '';
+
+      // Lane Guide Lines
+      svgContent += `
+        <line x1="20" y1="${mainY}" x2="${totalWidth - 20}" y2="${mainY}" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="25" y="${mainY - 28}" fill="#94a3b8" font-size="11" font-family="monospace">RAMA MAIN</text>
+
+        <line x1="20" y1="${featureY}" x2="${totalWidth - 20}" y2="${featureY}" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="25" y="${featureY + 38}" fill="#a855f7" font-size="11" font-family="monospace">RAMA FEATURE</text>
+      `;
+
+      // Map node id to coords
+      const coords = new Map<string, { x: number; y: number }>();
+      nodes.forEach((node) => {
+        const x = startX + node.step * stepWidth;
+        const y = node.branch === 'main' ? mainY : featureY;
+        coords.set(node.id, { x, y });
+      });
+
+      // Draw connection lines (from child to parent)
+      nodes.forEach((node) => {
+        const currentCoord = coords.get(node.id);
+        if (!currentCoord) return;
+
+        node.parentIds.forEach((pId) => {
+          const pCoord = coords.get(pId);
+          if (pCoord) {
+            svgContent += `
+              <line x1="${pCoord.x}" y1="${pCoord.y}" x2="${currentCoord.x}" y2="${currentCoord.y}" stroke="#64748b" stroke-width="2.5"/>
+            `;
+          }
+        });
+      });
+
+      // Draw nodes
+      nodes.forEach((node) => {
+        const c = coords.get(node.id)!;
+        const isMain = node.branch === 'main';
+        const circleFill = isMain ? '#10b981' : '#c084fc';
+        const isMerge = node.parentIds.length > 1;
+
+        svgContent += `
+          <g transform="translate(${c.x}, ${c.y})">
+            <circle r="22" fill="${circleFill}" stroke="#0f172a" stroke-width="2.5"/>
+            <text y="5" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">${node.id}</text>
+            ${isMerge ? `<text y="-28" fill="#fbbf24" font-size="9" text-anchor="middle" font-family="monospace">MERGE</text>` : ''}
+          </g>
+        `;
+      });
+
+      // Find tips
+      const mainNodes = nodes.filter((n) => n.branch === 'main');
+      const featureNodes = nodes.filter((n) => n.branch === 'feature');
+      const mainTip = mainNodes.at(-1);
+      const featureTip = featureNodes.at(-1);
+
+      if (mainTip) {
+        const c = coords.get(mainTip.id)!;
+        svgContent += `
+          <g transform="translate(${c.x}, ${c.y - 32})">
+            <rect x="-24" y="-14" width="48" height="18" rx="3" fill="#10b981"/>
+            <text y="-1" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">main</text>
+          </g>
+        `;
+      }
+
+      if (featureTip) {
+        const c = coords.get(featureTip.id)!;
+        svgContent += `
+          <g transform="translate(${c.x}, ${c.y + 30})">
+            <rect x="-28" y="-4" width="56" height="18" rx="3" fill="#c084fc"/>
+            <text y="9" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">feature</text>
+          </g>
+        `;
+      }
+
+      // Draw HEAD badge
+      const activeTip = currentBranch === 'main' ? mainTip : featureTip || mainTip;
+      if (activeTip) {
+        const c = coords.get(activeTip.id)!;
+        const headY = currentBranch === 'main' ? c.y - 56 : c.y + 54;
+        svgContent += `
+          <g transform="translate(${c.x}, ${headY})">
+            <rect x="-26" y="-12" width="52" height="20" rx="3" fill="#38bdf8"/>
+            <text y="2" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">HEAD</text>
+          </g>
+        `;
+      }
+
+      graph.innerHTML = svgContent;
+
+      statusOutput.textContent = `HEAD → ${currentBranch} → ${activeTip?.id || 'c1'}`;
+      textAlt.textContent = `Ramas activas: main en ${mainTip?.id || 'c1'}${featureTip ? `, feature en ${featureTip.id}` : ''}. HEAD apunta a ${currentBranch}. Total commits: ${nodes.length}.`;
     };
+
     root.addEventListener('click', (event) => {
-      const action = (event.target as HTMLElement).dataset.action;
-      if (!action) return;
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
       if (action === 'reset') {
-        nodes = [{ id: 'c1', branch: 'main', parent: '' }];
-        branch = 'main';
+        nodes = [{ id: 'c1', branch: 'main', parentIds: [], step: 0 }];
+        currentBranch = 'main';
+        stepCounter = 0;
+      } else if (action === 'branch') {
+        currentBranch = currentBranch === 'main' ? 'feature' : 'main';
+      } else if (action === 'commit') {
+        stepCounter++;
+        const lastOnBranch = nodes.filter((n) => n.branch === currentBranch).at(-1);
+        const parentId = lastOnBranch ? lastOnBranch.id : nodes.at(-1)?.id || 'c1';
+        nodes.push({
+          id: `c${nodes.length + 1}`,
+          branch: currentBranch,
+          parentIds: [parentId],
+          step: stepCounter,
+        });
+      } else if (action === 'merge') {
+        currentBranch = 'main';
+        stepCounter++;
+        const mainTip = nodes.filter((n) => n.branch === 'main').at(-1);
+        const featureTip = nodes.filter((n) => n.branch === 'feature').at(-1);
+        const parents = [];
+        if (mainTip) parents.push(mainTip.id);
+        if (featureTip && featureTip.id !== mainTip?.id) parents.push(featureTip.id);
+
+        nodes.push({
+          id: `m${nodes.length + 1}`,
+          branch: 'main',
+          parentIds: parents.length > 0 ? parents : ['c1'],
+          step: stepCounter,
+        });
       }
-      if (action === 'branch') branch = branch === 'main' ? 'feature' : 'main';
-      if (action === 'commit')
-        nodes.push({ id: `c${nodes.length + 1}`, branch, parent: nodes.at(-1)?.id ?? '' });
-      if (action === 'merge') {
-        branch = 'main';
-        nodes.push({ id: `m${nodes.length + 1}`, branch: 'main', parent: nodes.at(-1)?.id ?? '' });
-      }
+
       draw();
     });
+
     draw();
-  }
+  });
 </script>
+
 <style>
-  .simulator {
-    overflow: hidden;
-  }
-  header {
+  .git-head {
     display: flex;
-    align-items: end;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-md);
     padding: var(--space-lg);
   }
-  output {
+  .sim-desc {
+    padding-inline: var(--space-lg);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .status-pill {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-ink);
+  }
+  .status-pill--info {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
   .simulator__body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 13rem;
+    grid-template-columns: minmax(0, 1fr) 15rem;
     border-top: var(--line) solid var(--color-ink);
+  }
+  .svg-viewport {
+    background: var(--color-console);
+    overflow-x: auto;
+    display: flex;
+    align-items: center;
   }
   svg {
     min-height: 18rem;
-    background: var(--color-console);
-  }
-  :global([data-git-lab] circle) {
-    fill: var(--color-accent);
-    stroke: var(--color-console-ink);
-    stroke-width: 2;
-  }
-  :global([data-git-lab] line) {
-    stroke: var(--color-console-ink);
-    stroke-width: 3;
-  }
-  :global([data-git-lab] text) {
-    fill: var(--color-accent-ink);
-    font-family: var(--font-mono);
-    text-anchor: middle;
-  }
-  :global([data-git-lab] .branch) {
-    fill: var(--color-console-ink);
+    width: 100%;
   }
   .controls {
     display: flex;
     flex-direction: column;
     border-left: var(--line) solid var(--color-ink);
+    background: var(--color-paper-2);
   }
-  button {
-    min-height: 3.5rem;
+  .ctrl-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 4.2rem;
     border: 0;
     border-bottom: 1px solid var(--color-rule);
-    padding: var(--space-sm);
-    background: var(--color-paper-2);
+    padding: var(--space-md);
+    background: transparent;
     color: var(--color-ink);
-    font-weight: 700;
     text-align: left;
+    cursor: pointer;
   }
-  button:active {
+  .ctrl-btn span {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .ctrl-btn small {
+    font-size: 0.75rem;
+    color: var(--color-ink-muted, #64748b);
+  }
+  .ctrl-btn:hover {
+    background: var(--color-paper);
+  }
+  .ctrl-btn:active {
     background: var(--color-accent);
     color: var(--color-accent-ink);
+  }
+  .ctrl-btn--reset {
+    margin-top: auto;
+    border-bottom: 0;
+    background: rgba(239, 68, 68, 0.05);
   }
   .text-alt {
     margin: 0;
     border-top: var(--line) solid var(--color-ink);
-    padding: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
   }
-  @media (max-width: 48rem) {
-    header {
-      align-items: start;
-      flex-direction: column;
-    }
+
+  @media (max-width: 52rem) {
     .simulator__body {
       grid-template-columns: 1fr;
     }

@@ -1,0 +1,23 @@
+{
+  "id": "P01",
+  "prefix": "P",
+  "order": 32,
+  "delivery": 2,
+  "slug": "postman-colecciones-entornos-y-pruebas",
+  "title": "Postman: colecciones, entornos y pruebas",
+  "summary": "Organizar requests, parametrizar variables de entorno y escribir aserciones en JavaScript.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "P00"
+  ],
+  "lessonIds": [
+    "P01-L01",
+    "P01-L02",
+    "P01-L03"
+  ],
+  "competencies": [
+    "Postman",
+    "testing de APIs"
+  ]
+}

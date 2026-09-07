@@ -1,0 +1,24 @@
+{
+  "id": "FLUT05",
+  "prefix": "FLUT",
+  "order": 68,
+  "delivery": 2,
+  "slug": "layouts-declarativos-y-estructuracion-visual",
+  "title": "Layouts declarativos y estructuración visual",
+  "summary": "Scaffold, Row, Column, Expanded, Flexible, Stack, Positioned, ListView.builder y prevención de RenderFlex Overflow.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT04"
+  ],
+  "lessonIds": [
+    "FLUT05-L01",
+    "FLUT05-L02",
+    "FLUT05-L03"
+  ],
+  "competencies": [
+    "Layouts",
+    "Flexbox",
+    "Responsive"
+  ]
+}

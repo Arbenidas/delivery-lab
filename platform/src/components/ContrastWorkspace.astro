@@ -115,7 +115,17 @@ const shownEvidence =
           <ol class="steps">
             {core.steps.map((step) => (
               <li>
-                <code>{step.command}</code>
+                <button
+                  type="button"
+                  class="command-pill"
+                  data-copy-cmd={step.command}
+                  title="Copiar comando al portapapeles"
+                >
+                  <code>{step.command}</code>
+                  <span class="copy-hint" aria-hidden="true">
+                    📋
+                  </span>
+                </button>
                 <p>
                   <span class="mono-label">Forma esperada</span>
                   {step.expectedShape}
@@ -139,7 +149,17 @@ const shownEvidence =
           <ul class="observe">
             {core.observeFirst.map((command) => (
               <li>
-                <code>{command}</code>
+                <button
+                  type="button"
+                  class="command-pill"
+                  data-copy-cmd={command}
+                  title="Copiar comando al portapapeles"
+                >
+                  <code>{command}</code>
+                  <span class="copy-hint" aria-hidden="true">
+                    📋
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
@@ -169,6 +189,7 @@ const shownEvidence =
       maxlength="5000"
       rows="6"
       placeholder="Qué observaste, pegado tal cual. No lo redondees para que cuadre."></textarea>
+    <div class="live-evidence-badge" data-live-badge hidden></div>
 
     {
       shownEvidence.length > 0 && (
@@ -404,6 +425,42 @@ const shownEvidence =
       }),
     );
 
+    const nucleoArea = root.querySelector<HTMLTextAreaElement>('[data-answer="nucleo"]');
+    const liveBadge = root.querySelector<HTMLElement>('[data-live-badge]');
+    nucleoArea?.addEventListener('input', () => {
+      const val = nucleoArea.value.trim();
+      if (!liveBadge) return;
+      if (val.length > 8) {
+        liveBadge.hidden = false;
+        if (/([0-9a-f]{7,40}|commit |diff |status|@@ |{|}|\[|\]|curl |HTTP\/)/i.test(val)) {
+          liveBadge.className = 'live-evidence-badge live-evidence-badge--success';
+          liveBadge.textContent = '✓ Evidencia detectada: Formato de salida / terminal reconocido';
+        } else {
+          liveBadge.className = 'live-evidence-badge live-evidence-badge--info';
+          liveBadge.textContent =
+            'ℹ Registrando observación... Recuerda incluir la salida exacta sin redondear';
+        }
+      } else {
+        liveBadge.hidden = true;
+      }
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-copy-cmd]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const cmd = btn.dataset.copyCmd;
+        if (cmd) {
+          await navigator.clipboard.writeText(cmd);
+          const hint = btn.querySelector('.copy-hint');
+          if (hint) {
+            hint.textContent = '✓ Copiado';
+            setTimeout(() => {
+              hint.textContent = '📋';
+            }, 1800);
+          }
+        }
+      });
+    });
+
     let confirmedEarly = false;
     revealButton?.addEventListener('click', async () => {
       if (!ready() && !confirmedEarly) {
@@ -504,6 +561,46 @@ const shownEvidence =
   }
   .observe > li {
     padding-block: var(--space-xs);
+  }
+  .command-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+    text-align: left;
+    border-radius: var(--radius);
+    transition: background 0.15s ease;
+  }
+  .command-pill:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .command-pill:hover code {
+    color: var(--color-accent-ink);
+  }
+  .copy-hint {
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+  }
+  .live-evidence-badge {
+    margin-top: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    border-radius: 3px;
+  }
+  .live-evidence-badge--success {
+    background: #064e3b;
+    color: #6ee7b7;
+    border: 1px solid #059669;
+  }
+  .live-evidence-badge--info {
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+    border: 1px solid var(--color-console-ink);
   }
   .steps p,
   .cases p {

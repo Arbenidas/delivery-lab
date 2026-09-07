@@ -3,87 +3,202 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContrastWorkspace from '../../components/ContrastWorkspace.astro';
 import LessonWorkspace from '../../components/LessonWorkspace.astro';
+import LessonPagination from '../../components/LessonPagination.astro';
+import GitGraphLab from '../../components/simulators/GitGraphLab.astro';
+import YamlTreeLab from '../../components/simulators/YamlTreeLab.astro';
+import WorkflowDagLab from '../../components/simulators/WorkflowDagLab.astro';
+import DockerLayerLab from '../../components/simulators/DockerLayerLab.astro';
+import CloudRunRevisionLab from '../../components/simulators/CloudRunRevisionLab.astro';
+import ReleaseFlowLab from '../../components/simulators/ReleaseFlowLab.astro';
+import HttpInspectorLab from '../../components/simulators/HttpInspectorLab.astro';
+import ArchDecisionLab from '../../components/simulators/ArchDecisionLab.astro';
+import JwtAuthLab from '../../components/simulators/JwtAuthLab.astro';
+import FlutterWidgetLab from '../../components/simulators/FlutterWidgetLab.astro';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('lessons');
-  return lessons.map((lesson) => ({ params: { leccion: lesson.data.slug }, props: { lesson } }));
+  const modules = await getCollection('modules');
+  const moduleOrderMap = new Map(modules.map((m) => [m.data.id, m.data.order]));
+  const moduleSlugMap = new Map(modules.map((m) => [m.data.id, m.data.slug]));
+  const moduleTitleMap = new Map(modules.map((m) => [m.data.id, m.data.title]));
+
+  const sortedLessons = [...lessons].sort((a, b) => {
+    const modAOrder = moduleOrderMap.get(a.data.moduleId) ?? 0;
+    const modBOrder = moduleOrderMap.get(b.data.moduleId) ?? 0;
+    if (modAOrder !== modBOrder) return modAOrder - modBOrder;
+    return a.data.order - b.data.order;
+  });
+
+  return sortedLessons.map((lesson, index) => {
+    const prev = sortedLessons[index - 1];
+    const next = sortedLessons[index + 1];
+    return {
+      params: { leccion: lesson.data.slug },
+      props: {
+        lesson,
+        moduleSlug: moduleSlugMap.get(lesson.data.moduleId) || lesson.data.moduleId,
+        moduleTitle: moduleTitleMap.get(lesson.data.moduleId) || lesson.data.moduleId,
+        prevLesson: prev
+          ? {
+              id: prev.data.id,
+              title: prev.data.title,
+              slug: prev.data.slug,
+              moduleId: prev.data.moduleId,
+            }
+          : undefined,
+        nextLesson: next
+          ? {
+              id: next.data.id,
+              title: next.data.title,
+              slug: next.data.slug,
+              moduleId: next.data.moduleId,
+            }
+          : undefined,
+      },
+    };
+  });
 }
-const { lesson } = Astro.props;
+
+const { lesson, moduleSlug, moduleTitle, prevLesson, nextLesson } = Astro.props;
 const data = lesson.data;
 const { Content } = await render(lesson);
 ---
 
 <BaseLayout title={`${data.title} — Delivery Lab`} description={data.summary}>
   <article data-pagefind-body data-pagefind-filter={`module:${data.moduleId}`}>
+    <nav class="lesson-breadcrumbs" aria-label="Migas de pan">
+      <a href="/ruta/">Ruta Completa</a>
+      <span class="sep">/</span>
+      <a href={`/ruta/${moduleSlug}/`}>{data.moduleId}: {moduleTitle}</a>
+      <span class="sep">/</span>
+      <span class="current">{data.id}</span>
+    </nav>
+
     <header class="lesson-head">
       <div class="cluster">
-        <a href="/ruta/">Ruta</a><span>/</span><span>{data.moduleId}</span><span>/</span><span
-          >{data.id}</span
-        >
-      </div>
-      <div class="cluster">
-        <span class="status-chip status-chip--available">{data.id}</span><span class="mono-label"
-          >{data.estimatedMinutes} min</span
-        >
+        <span class="status-chip status-chip--available">{data.id}</span>
+        <span class="mono-label">⏱️ {data.estimatedMinutes} minutos</span>
+        <span class="mono-label">Lección {data.order} de 3</span>
       </div>
       <h1>{data.title}</h1>
-      <p>{data.summary}</p>
+      <p class="lesson-summary">{data.summary}</p>
     </header>
+
+    <div class="lesson-flow-banner">
+      <span class="flow-pill">Metodología paso a paso</span>
+      <div class="flow-steps">
+        <span class="step-badge">1. Conceptos y Modelo</span>
+        <span class="flow-arrow">➔</span>
+        {
+          data.visualization && (
+            <>
+              <span class="step-badge">2. Laboratorio Interactivo</span>
+              <span class="flow-arrow">➔</span>
+            </>
+          )
+        }
+        <span class="step-badge">{data.visualization ? '3' : '2'}. Comprobación Práctica</span>
+      </div>
+    </div>
+
     <section class="objectives panel">
-      <span class="mono-label">Al terminar podrás</span>
-      <ul>{data.objectives.map((objective) => <li>{objective}</li>)}</ul>
+      <span class="mono-label">Objetivos y competencias que desarrollarás</span>
+      <ul class="objectives-list">
+        {
+          data.objectives.map((objective) => (
+            <li>
+              <span class="check-icon">✓</span>
+              <span>{objective}</span>
+            </li>
+          ))
+        }
+      </ul>
     </section>
+
     <div class="lesson-layout">
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <Content />
+      </div>
+
       <aside class="context-panel panel">
-        <span class="mono-label">Fuente oficial</span>
+        <span class="mono-label">Documentación y Fuente Oficial</span>
         {
           data.method === 'contrast' ? (
             <>
-              <a href={data.source.ref.url} rel="noreferrer">
-                {data.source.ref.label}
+              <a href={data.source.ref.url} rel="noreferrer" class="source-link" target="_blank">
+                <strong>{data.source.ref.label} ↗</strong>
                 <small>
                   {data.source.ref.kind} · {data.source.ref.version}
                 </small>
               </a>
-              <span class="mono-label">Busca el término</span>
+              <span class="mono-label">Término a buscar</span>
               <code>{data.source.lookupTerm}</code>
-              <span class="mono-label">Debe responder</span>
+              <span class="mono-label">Pregunta clave que debe responder</span>
               <p>{data.source.mustAnswer}</p>
-              {data.core.kind === 'proof' && (
-                <>
-                  <span class="mono-label">Ejecutar desde</span>
-                  <code>{data.core.runFrom}</code>
-                </>
-              )}
             </>
           ) : (
             <>
               {data.officialRefs.map((ref) => (
-                <a href={ref.url} rel="noreferrer">
-                  {ref.label}
+                <a href={ref.url} rel="noreferrer" class="source-link" target="_blank">
+                  <strong>{ref.label} ↗</strong>
                   <small>
                     {ref.kind} · {ref.version}
                   </small>
                 </a>
               ))}
               {data.lab && (
-                <>
-                  <span class="mono-label">Ejecutar desde</span>
+                <div class="lab-context-box">
+                  <span class="mono-label">Directorio de ejecución</span>
                   <code>{data.lab.runFrom}</code>
-                  <span class="mono-label">Evidencia</span>
+                  <span class="mono-label">Evidencia observable esperada</span>
                   <ul>
                     {data.lab.expectedEvidence.map((item) => (
                       <li>{item}</li>
                     ))}
                   </ul>
-                </>
+                </div>
               )}
             </>
           )
         }
       </aside>
     </div>
+
+    {
+      data.visualization && (
+        <section class="lesson-visualization-container">
+          <header class="visualization-header">
+            <div>
+              <span class="mono-label">Paso 2 · Experimentación guiada</span>
+              <h3 class="vis-title">Laboratorio Visual Interactivo</h3>
+            </div>
+            <span class="badge-interactive">Interactúa antes de resolver</span>
+          </header>
+
+          <div class="vis-body">
+            {data.visualization.type === 'git-graph' && <GitGraphLab />}
+            {data.visualization.type === 'yaml-tree' && <YamlTreeLab />}
+            {data.visualization.type === 'workflow-dag' && <WorkflowDagLab />}
+            {data.visualization.type === 'docker-layers' && <DockerLayerLab />}
+            {data.visualization.type === 'cloud-run-revision' && <CloudRunRevisionLab />}
+            {data.visualization.type === 'release-flow' && <ReleaseFlowLab />}
+            {data.visualization.type === 'http-inspector' && (
+              <HttpInspectorLab fixture={data.visualization.fixture} />
+            )}
+            {data.visualization.type === 'arch-decision' && (
+              <ArchDecisionLab fixture={data.visualization.fixture} />
+            )}
+            {data.visualization.type === 'jwt-inspector' && (
+              <JwtAuthLab fixture={data.visualization.fixture} />
+            )}
+            {data.visualization.type === 'flutter-widget' && (
+              <FlutterWidgetLab fixture={data.visualization.fixture} />
+            )}
+          </div>
+        </section>
+      )
+    }
+
     {
       data.method === 'contrast' ? (
         <ContrastWorkspace lesson={data} />
@@ -91,35 +206,173 @@ const { Content } = await render(lesson);
         <LessonWorkspace lessonId={data.id} activities={data.activities} />
       )
     }
+
+    <LessonPagination
+      prevLesson={prevLesson}
+      nextLesson={nextLesson}
+      currentLesson={{
+        id: data.id,
+        order: data.order,
+        moduleId: data.moduleId,
+        title: data.title,
+      }}
+    />
   </article>
 </BaseLayout>
 
 <style>
+  .lesson-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.88rem;
+    font-family: var(--font-mono);
+    padding-top: var(--space-lg);
+    color: var(--color-ink-muted, inherit);
+  }
+  .lesson-breadcrumbs a {
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+  .lesson-breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+  .lesson-breadcrumbs .sep {
+    opacity: 0.5;
+  }
+  .lesson-breadcrumbs .current {
+    font-weight: bold;
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+  }
+
   .lesson-head {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-lg);
-    padding-block: var(--space-md) var(--space-2xl);
+    gap: var(--space-md);
+    padding-block: var(--space-md) var(--space-xl);
   }
   .lesson-head h1 {
-    max-width: 13ch;
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
   }
-  .lesson-head > p {
-    max-width: 60ch;
-    font-size: 1.35rem;
+  .lesson-summary {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    margin: 0;
+    max-width: 65ch;
   }
+
+  .lesson-flow-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-paper-2);
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    margin-bottom: var(--space-xl);
+  }
+  .flow-pill {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: bold;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.88rem;
+  }
+  .step-badge {
+    background: var(--color-paper);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 3px;
+  }
+  .flow-arrow {
+    opacity: 0.6;
+    font-size: 0.8rem;
+  }
+
   .objectives {
-    max-width: 72ch;
     margin-bottom: var(--space-2xl);
     padding: var(--space-lg);
+    border-left: 4px solid var(--color-accent);
   }
+  .objectives-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-sm) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .objectives-list li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+  .check-icon {
+    color: #10b981;
+    font-weight: bold;
+  }
+
   .lesson-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.36fr);
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.38fr);
     align-items: start;
     gap: var(--space-2xl);
   }
+  .prose {
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  :global(.prose h2) {
+    margin-top: var(--space-2xl);
+    margin-bottom: var(--space-md);
+    font-size: 1.8rem;
+    border-bottom: 2px solid var(--color-rule);
+    padding-bottom: var(--space-xs);
+  }
+  :global(.prose h3) {
+    margin-top: var(--space-xl);
+    margin-bottom: var(--space-sm);
+    font-size: 1.35rem;
+  }
+  :global(.prose p) {
+    margin-bottom: var(--space-md);
+  }
+  :global(.prose table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-lg);
+    font-size: 0.95rem;
+  }
+  :global(.prose th),
+  :global(.prose td) {
+    border: 1px solid var(--color-rule);
+    padding: var(--space-sm);
+    text-align: left;
+  }
+  :global(.prose th) {
+    background: var(--color-paper-2);
+  }
+
   .context-panel {
     position: sticky;
     top: calc(var(--banner-height) + var(--space-lg));
@@ -127,21 +380,67 @@ const { Content } = await render(lesson);
     flex-direction: column;
     gap: var(--space-md);
     padding: var(--space-lg);
+    background: var(--color-paper-2);
   }
-  .context-panel a {
+  .source-link {
     display: flex;
-    min-height: 3rem;
     flex-direction: column;
-    justify-content: center;
+    gap: 0.2rem;
+    padding: var(--space-sm);
+    background: var(--color-paper);
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--color-ink);
   }
-  .context-panel small {
-    display: block;
+  .source-link:hover {
+    border-color: var(--color-accent);
+  }
+  .source-link small {
     font-family: var(--font-mono);
+    opacity: 0.8;
   }
-  .context-panel p {
+  .lab-context-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-top: var(--space-xs);
+  }
+  .lab-context-box ul {
     margin: 0;
-    font-size: 0.95rem;
+    padding-left: var(--space-md);
+    font-size: 0.9rem;
   }
+
+  .lesson-visualization-container {
+    margin-block: var(--space-3xl);
+    border: var(--line) solid var(--color-ink);
+    background: var(--color-paper-2);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .visualization-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: var(--line) solid var(--color-ink);
+    background: var(--color-paper);
+  }
+  .vis-title {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .badge-interactive {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 0.2rem 0.6rem;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    border-radius: 3px;
+  }
+
   @media (max-width: 62rem) {
     .lesson-layout {
       grid-template-columns: 1fr;

@@ -1,7 +1,7 @@
 {
   "id": "G00",
   "prefix": "G",
-  "order": 1,
+  "order": 3,
   "delivery": 1,
   "slug": "configurar-git-y-pedir-ayuda",
   "title": "Configurar Git y pedir ayuda",

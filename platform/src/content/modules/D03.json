@@ -1,7 +1,7 @@
 {
   "id": "D03",
   "prefix": "D",
-  "order": 32,
+  "order": 40,
   "delivery": 3,
   "slug": "senales-limites-sbom-y-digests",
   "title": "Señales, límites, SBOM y digests",

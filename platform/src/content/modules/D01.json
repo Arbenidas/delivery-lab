@@ -1,7 +1,7 @@
 {
   "id": "D01",
   "prefix": "D",
-  "order": 30,
+  "order": 38,
   "delivery": 3,
   "slug": "dockerfile-contexto-capas-y-cache",
   "title": "Dockerfile, contexto, capas y caché",

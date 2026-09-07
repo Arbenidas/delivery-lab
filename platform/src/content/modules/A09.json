@@ -1,7 +1,7 @@
 {
   "id": "A09",
   "prefix": "A",
-  "order": 42,
+  "order": 50,
   "delivery": 3,
   "slug": "ci-de-quarkus",
   "title": "CI de Quarkus",

@@ -1,3 +1,7 @@
+---
+
+---
+
 <section class="simulator panel" data-layer-lab>
   <header>
     <span class="mono-label">DockerLayerLab</span><h2>Capas y caché</h2><p>
@@ -17,8 +21,7 @@
   </div>
 </section>
 <script>
-  const root = document.querySelector<HTMLElement>('[data-layer-lab]');
-  if (root) {
+  document.querySelectorAll<HTMLElement>('[data-layer-lab]').forEach((root) => {
     const labels = [
       'FROM eclipse-temurin:21',
       'COPY pom.xml',
@@ -26,10 +29,13 @@
       'COPY src ./src',
       'RUN ./mvnw package',
     ];
-    const select = root.querySelector<HTMLSelectElement>('[data-change]')!;
+    const select = root.querySelector<HTMLSelectElement>('[data-change]');
+    const layers = root.querySelector<HTMLElement>('[data-layers]');
+    if (!select || !layers) return;
+
     const render = () => {
       const changed = Number(select.value);
-      root.querySelector('[data-layers]')!.innerHTML = labels
+      layers.innerHTML = labels
         .map(
           (label, index) =>
             `<div class="layer ${index < changed ? 'cached' : 'rebuilt'}"><code>${label}</code><strong>${index < changed ? 'CACHÉ' : 'REBUILD'}</strong></div>`,
@@ -38,7 +44,7 @@
     };
     select.addEventListener('change', render);
     render();
-  }
+  });
 </script>
 <style>
   header,

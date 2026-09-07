@@ -1,3 +1,7 @@
+---
+
+---
+
 <section class="simulator panel" data-revision-lab>
   <header><span class="mono-label">CloudRunRevisionLab</span><h2>Revisiones y tráfico</h2></header>
   <div class="revision-grid">
@@ -24,16 +28,21 @@
   </p>
 </section>
 <script>
-  const root = document.querySelector<HTMLElement>('[data-revision-lab]');
-  if (root) {
-    const input = root.querySelector<HTMLInputElement>('[data-traffic]')!;
+  document.querySelectorAll<HTMLElement>('[data-revision-lab]').forEach((root) => {
+    const input = root.querySelector<HTMLInputElement>('[data-traffic]');
+    const oldRev = root.querySelector<HTMLElement>('[data-old]');
+    const newRev = root.querySelector<HTMLElement>('[data-new]');
+    const output = root.querySelector<HTMLElement>('[data-output]');
+    const revText = root.querySelector<HTMLElement>('[data-revision-text]');
+
+    if (!input || !oldRev || !newRev || !output || !revText) return;
+
     const update = () => {
       const next = Number(input.value);
-      root.querySelector('[data-old]')!.textContent = `${100 - next} %`;
-      root.querySelector('[data-new]')!.textContent = `${next} %`;
-      root.querySelector('[data-output]')!.textContent = `${next} %`;
-      root.querySelector('[data-revision-text]')!.textContent =
-        `api-00016 recibe ${100 - next} % y api-00017 recibe ${next} %. El digest de cada revisión no cambia.`;
+      oldRev.textContent = `${100 - next} %`;
+      newRev.textContent = `${next} %`;
+      output.textContent = `${next} %`;
+      revText.textContent = `api-00016 recibe ${100 - next} % y api-00017 recibe ${next} %. El digest de cada revisión no cambia.`;
     };
     input.addEventListener('input', update);
     root.querySelector('[data-rollback]')?.addEventListener('click', () => {
@@ -41,7 +50,7 @@
       update();
     });
     update();
-  }
+  });
 </script>
 <style>
   header,

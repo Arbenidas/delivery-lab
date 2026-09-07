@@ -1,7 +1,7 @@
 {
   "id": "G08",
   "prefix": "G",
-  "order": 9,
+  "order": 11,
   "delivery": 1,
   "slug": "pull-requests-y-checks",
   "title": "Pull requests y checks",

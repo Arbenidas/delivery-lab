@@ -6,11 +6,15 @@ import WorkflowDagLab from '../components/simulators/WorkflowDagLab.astro';
 import DockerLayerLab from '../components/simulators/DockerLayerLab.astro';
 import CloudRunRevisionLab from '../components/simulators/CloudRunRevisionLab.astro';
 import ReleaseFlowLab from '../components/simulators/ReleaseFlowLab.astro';
+import ArchDecisionLab from '../components/simulators/ArchDecisionLab.astro';
+import HttpInspectorLab from '../components/simulators/HttpInspectorLab.astro';
+import JwtAuthLab from '../components/simulators/JwtAuthLab.astro';
+import FlutterWidgetLab from '../components/simulators/FlutterWidgetLab.astro';
 ---
 
 <BaseLayout
   title="Simuladores — Delivery Lab"
-  description="Modelos visuales deterministas de Git, YAML, workflows, Docker, Cloud Run y releases."
+  description="Modelos visuales deterministas de Arquitectura, Flutter, Git, YAML, HTTP, Postman, JWT, Docker y Cloud Run."
 >
   <header class="sim-head">
     <h1>Simula el modelo. Ejecuta la realidad.</h1><p>
@@ -19,8 +23,16 @@ import ReleaseFlowLab from '../components/simulators/ReleaseFlowLab.astro';
     </p>
   </header>
   <div class="sim-list">
-    <GitGraphLab /><YamlTreeLab /><WorkflowDagLab /><DockerLayerLab /><CloudRunRevisionLab
-    /><ReleaseFlowLab />
+    <ArchDecisionLab />
+    <FlutterWidgetLab />
+    <GitGraphLab />
+    <YamlTreeLab />
+    <HttpInspectorLab />
+    <JwtAuthLab />
+    <WorkflowDagLab />
+    <DockerLayerLab />
+    <CloudRunRevisionLab />
+    <ReleaseFlowLab />
   </div>
 </BaseLayout>
 <style>

@@ -1,0 +1,23 @@
+{
+  "id": "P02",
+  "prefix": "P",
+  "order": 33,
+  "delivery": 2,
+  "slug": "encadenamiento-y-newman-en-ci-cd",
+  "title": "Encadenamiento y Newman en CI/CD",
+  "summary": "Flujos multi-request, extracción de variables dinámicas y ejecución headless con Newman.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "P01"
+  ],
+  "lessonIds": [
+    "P02-L01",
+    "P02-L02",
+    "P02-L03"
+  ],
+  "competencies": [
+    "Newman",
+    "automatización CI"
+  ]
+}

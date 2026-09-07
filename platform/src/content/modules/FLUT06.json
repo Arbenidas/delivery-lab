@@ -1,0 +1,24 @@
+{
+  "id": "FLUT06",
+  "prefix": "FLUT",
+  "order": 69,
+  "delivery": 2,
+  "slug": "interactividad-formularios-y-retos-de-ui",
+  "title": "Interactividad, formularios y retos de UI",
+  "summary": "GestureDetector vs InkWell, gestión con Form, TextFormField con validaciones y Reto de UI DeliveryOrderCard.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT05"
+  ],
+  "lessonIds": [
+    "FLUT06-L01",
+    "FLUT06-L02",
+    "FLUT06-L03"
+  ],
+  "competencies": [
+    "Formularios",
+    "Interactividad",
+    "Retos UI"
+  ]
+}

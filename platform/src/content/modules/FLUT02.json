@@ -1,0 +1,24 @@
+{
+  "id": "FLUT02",
+  "prefix": "FLUT",
+  "order": 65,
+  "delivery": 2,
+  "slug": "dart-avanzado-null-safety-generics-y-asincronia",
+  "title": "Dart avanzado: Null Safety, Generics y Asincronía",
+  "summary": "Sound Null Safety estricto, tipos genéricos, Extensions, Future, Stream y paquetes en pub.dev.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "FLUT01"
+  ],
+  "lessonIds": [
+    "FLUT02-L01",
+    "FLUT02-L02",
+    "FLUT02-L03"
+  ],
+  "competencies": [
+    "Dart 3",
+    "Null Safety",
+    "Asincronía"
+  ]
+}

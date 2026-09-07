@@ -1,0 +1,23 @@
+{
+  "id": "AUTH01",
+  "prefix": "AUTH",
+  "order": 35,
+  "delivery": 2,
+  "slug": "oauth-2-0-y-openid-connect-oidc",
+  "title": "OAuth 2.0 y OpenID Connect (OIDC)",
+  "summary": "Roles del protocolo, flujos con PKCE, credenciales de cliente y federación de identidades.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "AUTH00"
+  ],
+  "lessonIds": [
+    "AUTH01-L01",
+    "AUTH01-L02",
+    "AUTH01-L03"
+  ],
+  "competencies": [
+    "OAuth 2.0",
+    "OIDC"
+  ]
+}

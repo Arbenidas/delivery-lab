@@ -1,0 +1,23 @@
+{
+  "id": "F01",
+  "prefix": "F",
+  "order": 1,
+  "delivery": 1,
+  "slug": "criterios-de-seleccion-tecnologica",
+  "title": "Criterios de selección tecnológica",
+  "summary": "Cómo evaluar lenguajes, frameworks y bases de datos según trade-offs verificables.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "F00"
+  ],
+  "lessonIds": [
+    "F01-L01",
+    "F01-L02",
+    "F01-L03"
+  ],
+  "competencies": [
+    "evaluación tecnológica",
+    "trade-offs"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "AUTH00",
+  "prefix": "AUTH",
+  "order": 34,
+  "delivery": 2,
+  "slug": "fundamentos-de-autenticacion-y-jwt",
+  "title": "Fundamentos de autenticación y JWT",
+  "summary": "AuthN vs AuthZ, sesiones con cookies vs tokens stateless (Header, Payload, Signature).",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "P02"
+  ],
+  "lessonIds": [
+    "AUTH00-L01",
+    "AUTH00-L02",
+    "AUTH00-L03"
+  ],
+  "competencies": [
+    "autenticación",
+    "JWT"
+  ]
+}

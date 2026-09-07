@@ -1,0 +1,24 @@
+{
+  "id": "FLUT00",
+  "prefix": "FLUT",
+  "order": 63,
+  "delivery": 2,
+  "slug": "fundamentos-de-programacion-con-dart",
+  "title": "Fundamentos de programación con Dart",
+  "summary": "Variables, tipos de datos primitivos (int, double, String, bool), operadores, control de flujo y funciones.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [
+    "CAP00"
+  ],
+  "lessonIds": [
+    "FLUT00-L01",
+    "FLUT00-L02",
+    "FLUT00-L03"
+  ],
+  "competencies": [
+    "Dart",
+    "Fundamentos",
+    "Lógica de Programación"
+  ]
+}

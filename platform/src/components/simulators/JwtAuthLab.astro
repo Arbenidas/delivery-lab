@@ -1,0 +1,570 @@
+---
+interface Props {
+  fixture?: string;
+}
+const { fixture = 'general' } = Astro.props;
+---
+
+<section class="simulator panel" data-jwt-lab data-fixture={fixture}>
+  <header class="jwt-head">
+    <div>
+      <span class="mono-label">Simulador Interactivo</span>
+      <h2>Inspector de Tokens JWT y Autenticación</h2>
+    </div>
+    <output data-jwt-status class="status-pill status-pill--success">Firma Válida</output>
+  </header>
+  <p class="sim-desc">
+    Un token JWT (JSON Web Token) codifica información en Base64Url, <strong
+      >pero no la cifra</strong
+    >: cualquiera puede decodificar y leer el payload. La seguridad reside exclusivamente en la <strong
+      >firma criptográfica</strong
+    >: si un atacante altera un solo carácter sin conocer la clave secreta, la firma deja de
+    coincidir y el servidor rechaza la petición.
+  </p>
+
+  <div class="preset-bar">
+    <span class="mono-label">Casos interactivos:</span>
+    <button type="button" class="button button--quiet preset-btn" data-preset="valid"
+      >🟢 Token Válido (dev)</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="tamper"
+      >⚠️ Ataque: Alterar a "admin"</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="expire"
+      >⏳ Simular Token Expirado</button
+    >
+    <button type="button" class="button button--quiet preset-btn" data-preset="scopes"
+      >🔐 Token con Scopes OAuth</button
+    >
+  </div>
+
+  <div class="jwt-workbench">
+    <div class="jwt-encoded-panel">
+      <div class="panel-header">
+        <span class="mono-label">Token Codificado (Header . Payload . Signature)</span>
+      </div>
+      <div class="jwt-raw-view" aria-label="Token JWT codificado">
+        <span class="part-header" data-raw-header>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span>.<span
+          class="part-payload"
+          data-raw-payload
+          >eyJzdWIiOiJ1c2VyXzQ5MiIsIm5hbWUiOiJBbmEgR2FyY2lhIiwicm9sZSI6ImRldmVsb3BlciIsImlhdCI6MTczNTY4OTYwMCwiZXhwIjoxNzM1NjkzMjAwfQ</span
+        >.<span class="part-signature" data-raw-sig
+          >SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span
+        >
+      </div>
+
+      <div class="jwt-key-box">
+        <div class="key-header">
+          <label for="jwt-secret-input" class="mono-label"
+            >Clave Secreta del Servidor (HMAC-SHA256)</label
+          >
+          <span class="key-note">Solo el servidor la conoce</span>
+        </div>
+        <div class="key-row">
+          <input
+            id="jwt-secret-input"
+            type="text"
+            data-secret
+            value="delivery-lab-super-secret-key-2026"
+            class="key-input"
+          />
+          <button type="button" data-sign-btn class="button button--accent sign-btn">
+            🔑 Firmar con clave
+          </button>
+        </div>
+      </div>
+
+      <div class="signature-status-card" data-signature-card>
+        <div class="card-status-title">
+          <span class="status-indicator-dot" data-indicator-dot></span>
+          <strong data-signature-title>Firma Criptográfica Verificada</strong>
+        </div>
+        <p data-signature-explanation>
+          El hash HMAC-SHA256 calculado con la clave secreta coincide exactamente con la firma del
+          token. El servidor autoriza la solicitud.
+        </p>
+      </div>
+    </div>
+
+    <div class="jwt-decoded-panel">
+      <div class="panel-header">
+        <span class="mono-label">Contenido Decodificado (JSON Editable)</span>
+      </div>
+
+      <div class="decoded-block header-block">
+        <span class="block-tag tag-header">HEADER (Algoritmo y Tipo)</span>
+        <pre><code data-decoded-header>{`{
+  "alg": "HS256",
+  "typ": "JWT"
+}`}</code></pre>
+      </div>
+
+      <div class="decoded-block payload-block">
+        <div class="block-label-bar">
+          <span class="block-tag tag-payload">PAYLOAD: Datos y Claims (¡Edítalo libremente!)</span>
+          <small class="live-tag">Edición en vivo</small>
+        </div>
+        <textarea data-payload-editor rows="8" spellcheck="false"
+          >{
+            `{
+  "sub": "user_492",
+  "name": "Ana Garcia",
+  "role": "developer",
+  "iat": 1735689600,
+  "exp": 1735693200
+}`
+          }</textarea
+        >
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-jwt-lab]').forEach((root) => {
+    const rawHeader = root.querySelector<HTMLElement>('[data-raw-header]');
+    const rawPayload = root.querySelector<HTMLElement>('[data-raw-payload]');
+    const rawSig = root.querySelector<HTMLElement>('[data-raw-sig]');
+    const payloadEditor = root.querySelector<HTMLTextAreaElement>('[data-payload-editor]');
+    const secretInput = root.querySelector<HTMLInputElement>('[data-secret]');
+    const statusPill = root.querySelector<HTMLElement>('[data-jwt-status]');
+    const sigCard = root.querySelector<HTMLElement>('[data-signature-card]');
+    const sigTitle = root.querySelector<HTMLElement>('[data-signature-title]');
+    const sigExplanation = root.querySelector<HTMLElement>('[data-signature-explanation]');
+    const signBtn = root.querySelector<HTMLButtonElement>('[data-sign-btn]');
+    const indicatorDot = root.querySelector<HTMLElement>('[data-indicator-dot]');
+
+    if (
+      !rawPayload ||
+      !rawSig ||
+      !payloadEditor ||
+      !secretInput ||
+      !statusPill ||
+      !sigCard ||
+      !sigTitle ||
+      !sigExplanation
+    )
+      return;
+
+    // Helper: Base64Url encode
+    const toB64Url = (str: string) => {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]!);
+      }
+      return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+    };
+
+    // Simulated HMAC deterministic signature
+    const calculateSimulatedSig = (headerB64: string, payloadB64: string, secret: string) => {
+      const input = `${headerB64}.${payloadB64}.${secret}`;
+      let hash = 0;
+      for (let i = 0; i < input.length; i++) {
+        hash = (hash << 5) - hash + input.charCodeAt(i);
+        hash |= 0;
+      }
+      const b64 = toB64Url(`sig_${Math.abs(hash)}_valid_hmac_sha256`);
+      return b64.substring(0, 43);
+    };
+
+    let legitSig = 'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+
+    const checkVerification = () => {
+      try {
+        const text = payloadEditor.value;
+        const parsed = JSON.parse(text);
+        const encoded = toB64Url(JSON.stringify(parsed));
+        rawPayload.textContent = encoded;
+
+        const currentHeader = rawHeader?.textContent || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+        const expectedSig = calculateSimulatedSig(currentHeader, encoded, secretInput.value);
+
+        const nowSec = Math.floor(Date.now() / 1000);
+        const isExpired = parsed.exp && parsed.exp < nowSec;
+
+        if (rawSig.textContent !== expectedSig && rawSig.textContent !== legitSig) {
+          // TAMPERED / INVALID
+          statusPill.textContent = '❌ Firma Inválida';
+          statusPill.className = 'status-pill status-pill--error';
+          sigCard.className = 'signature-status-card signature-status-card--error';
+          if (indicatorDot) indicatorDot.className = 'status-indicator-dot dot-error';
+          sigTitle.textContent = 'Ataque Detectado: Manipulación de Datos';
+          sigExplanation.textContent =
+            'El contenido del payload fue modificado pero la firma no coincide con el secreto del servidor. El servidor descartará esta petición inmediatamente con HTTP 401 Unauthorized.';
+        } else if (isExpired) {
+          // EXPIRED
+          statusPill.textContent = '⏳ Token Expirado';
+          statusPill.className = 'status-pill status-pill--warn';
+          sigCard.className = 'signature-status-card signature-status-card--warn';
+          if (indicatorDot) indicatorDot.className = 'status-indicator-dot dot-warn';
+          sigTitle.textContent = 'Token Válido pero Expirado (exp < now)';
+          sigExplanation.textContent =
+            'La firma criptográfica es matemáticamente correcta, pero la fecha de vencimiento (claim "exp") está en el pasado. El cliente debe refrescar su sesión usando un Refresh Token.';
+        } else {
+          // VALID
+          statusPill.textContent = '✅ Firma Válida';
+          statusPill.className = 'status-pill status-pill--success';
+          sigCard.className = 'signature-status-card signature-status-card--success';
+          if (indicatorDot) indicatorDot.className = 'status-indicator-dot dot-success';
+          sigTitle.textContent = 'Firma Criptográfica Verificada (HMAC-SHA256)';
+          sigExplanation.textContent =
+            'El token no ha sido alterado, la firma coincide con la clave secreta y los claims están vigentes. El servidor autoriza los permisos del usuario.';
+        }
+      } catch {
+        statusPill.textContent = '⚠️ Error JSON';
+        statusPill.className = 'status-pill status-pill--error';
+      }
+    };
+
+    // Re-sign button
+    signBtn?.addEventListener('click', () => {
+      try {
+        const text = payloadEditor.value;
+        const parsed = JSON.parse(text);
+        const encoded = toB64Url(JSON.stringify(parsed));
+        const currentHeader = rawHeader?.textContent || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+        const newSig = calculateSimulatedSig(currentHeader, encoded, secretInput.value);
+        legitSig = newSig;
+        rawSig.textContent = newSig;
+        checkVerification();
+      } catch {
+        alert('Corrige los errores de sintaxis JSON en el payload antes de firmar.');
+      }
+    });
+
+    // Edit payload event
+    payloadEditor.addEventListener('input', () => {
+      rawSig.textContent = 'FIRMA_INVALIDA_DEBIDO_A_MODIFICACION_MANUAL';
+      checkVerification();
+    });
+
+    // Preset buttons
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        const nowSec = Math.floor(Date.now() / 1000);
+
+        if (preset === 'valid') {
+          payloadEditor.value = JSON.stringify(
+            {
+              sub: 'user_492',
+              name: 'Ana Garcia',
+              role: 'developer',
+              iat: nowSec - 300,
+              exp: nowSec + 3600,
+            },
+            null,
+            2,
+          );
+          const currentHeader = rawHeader?.textContent || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+          legitSig = calculateSimulatedSig(
+            currentHeader,
+            toB64Url(payloadEditor.value),
+            secretInput.value,
+          );
+          rawSig.textContent = legitSig;
+        } else if (preset === 'tamper') {
+          payloadEditor.value = JSON.stringify(
+            {
+              sub: 'user_492',
+              name: 'Ana Garcia',
+              role: 'admin', // Altered!
+              iat: nowSec - 300,
+              exp: nowSec + 3600,
+            },
+            null,
+            2,
+          );
+          // Keep old signature so it mismatches
+          rawSig.textContent = 'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+        } else if (preset === 'expire') {
+          payloadEditor.value = JSON.stringify(
+            {
+              sub: 'user_492',
+              name: 'Ana Garcia',
+              role: 'developer',
+              iat: nowSec - 7200,
+              exp: nowSec - 1800, // Expired 30m ago
+            },
+            null,
+            2,
+          );
+          const currentHeader = rawHeader?.textContent || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+          legitSig = calculateSimulatedSig(
+            currentHeader,
+            toB64Url(payloadEditor.value),
+            secretInput.value,
+          );
+          rawSig.textContent = legitSig;
+        } else if (preset === 'scopes') {
+          payloadEditor.value = JSON.stringify(
+            {
+              sub: 'service_worker_sync',
+              client_id: 'client_mobile_app',
+              scope: 'read:orders write:orders read:profile',
+              iat: nowSec - 60,
+              exp: nowSec + 3600,
+            },
+            null,
+            2,
+          );
+          const currentHeader = rawHeader?.textContent || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+          legitSig = calculateSimulatedSig(
+            currentHeader,
+            toB64Url(payloadEditor.value),
+            secretInput.value,
+          );
+          rawSig.textContent = legitSig;
+        }
+
+        checkVerification();
+      });
+    });
+
+    // Initial check
+    const currentHeader = rawHeader?.textContent || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9';
+    legitSig = calculateSimulatedSig(
+      currentHeader,
+      toB64Url(payloadEditor.value),
+      secretInput.value,
+    );
+    rawSig.textContent = legitSig;
+    checkVerification();
+  });
+</script>
+
+<style>
+  .jwt-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+  .sim-desc {
+    padding-inline: var(--space-lg);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-lg);
+    background: var(--color-paper-2);
+    border-top: var(--line) solid var(--color-ink);
+  }
+  .preset-btn {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.6rem;
+  }
+  .status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid var(--color-ink);
+  }
+  .status-pill--success {
+    background: #10b981;
+    color: #fff;
+  }
+  .status-pill--warn {
+    background: #f59e0b;
+    color: #fff;
+  }
+  .status-pill--error {
+    background: #ef4444;
+    color: #fff;
+  }
+  .jwt-workbench {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: var(--line) solid var(--color-ink);
+    background: var(--color-console);
+    color: var(--color-console-ink);
+  }
+  .jwt-encoded-panel {
+    padding: var(--space-lg);
+    border-right: var(--line) solid var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .jwt-raw-view {
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    padding: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    word-break: break-all;
+    line-height: 1.6;
+    border-radius: 4px;
+  }
+  .part-header {
+    color: #f87171;
+    font-weight: bold;
+  }
+  .part-payload {
+    color: #c084fc;
+    font-weight: bold;
+  }
+  .part-signature {
+    color: #38bdf8;
+    font-weight: bold;
+  }
+  .jwt-key-box {
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    padding: var(--space-md);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .key-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .key-note {
+    font-size: 0.72rem;
+    opacity: 0.7;
+    font-family: var(--font-mono);
+  }
+  .key-row {
+    display: flex;
+    gap: var(--space-xs);
+  }
+  .key-input {
+    flex: 1;
+    background: #020617;
+    border: 1px solid var(--color-console-ink);
+    color: #38bdf8;
+    font-family: var(--font-mono);
+    padding: 0.4rem 0.6rem;
+    border-radius: 3px;
+    font-size: 0.82rem;
+  }
+  .sign-btn {
+    white-space: nowrap;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.7rem;
+  }
+  .signature-status-card {
+    padding: var(--space-md);
+    border: 1px solid var(--color-console-ink);
+    border-radius: 4px;
+    background: var(--color-console-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .card-status-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.92rem;
+  }
+  .status-indicator-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-success {
+    background: #10b981;
+    box-shadow: 0 0 6px #10b981;
+  }
+  .dot-error {
+    background: #ef4444;
+    box-shadow: 0 0 6px #ef4444;
+  }
+  .dot-warn {
+    background: #f59e0b;
+    box-shadow: 0 0 6px #f59e0b;
+  }
+  .signature-status-card--success {
+    border-left: 4px solid #10b981;
+  }
+  .signature-status-card--error {
+    border-left: 4px solid #ef4444;
+  }
+  .signature-status-card--warn {
+    border-left: 4px solid #f59e0b;
+  }
+  .signature-status-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  .jwt-decoded-panel {
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .decoded-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .block-label-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .block-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: bold;
+  }
+  .tag-header {
+    color: #f87171;
+  }
+  .tag-payload {
+    color: #c084fc;
+  }
+  .live-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    padding: 0.1rem 0.3rem;
+    border-radius: 2px;
+  }
+  .decoded-block pre {
+    background: var(--color-console-2);
+    border: 1px solid var(--color-console-ink);
+    padding: var(--space-sm);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    border-radius: 3px;
+  }
+  .payload-block textarea {
+    width: 100%;
+    background: var(--color-console-2);
+    color: var(--color-console-ink);
+    border: 1px solid var(--color-console-ink);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: var(--space-sm);
+    box-sizing: border-box;
+    border-radius: 3px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 52rem) {
+    .jwt-workbench {
+      grid-template-columns: 1fr;
+    }
+    .jwt-encoded-panel {
+      border-right: 0;
+      border-bottom: var(--line) solid var(--color-ink);
+    }
+  }
+</style>

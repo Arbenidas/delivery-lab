@@ -1,0 +1,21 @@
+{
+  "id": "F00",
+  "prefix": "F",
+  "order": 0,
+  "delivery": 1,
+  "slug": "arquitectura-y-modelos-de-entrega",
+  "title": "Arquitectura y modelos de entrega",
+  "summary": "Monolito modular, microservicios, principios 12-factor y diseño stateless.",
+  "status": "available",
+  "estimatedHours": 3,
+  "prerequisites": [],
+  "lessonIds": [
+    "F00-L01",
+    "F00-L02",
+    "F00-L03"
+  ],
+  "competencies": [
+    "arquitectura de software",
+    "12-factor"
+  ]
+}

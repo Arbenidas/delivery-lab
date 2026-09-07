@@ -1,7 +1,7 @@
 {
   "id": "D00",
   "prefix": "D",
-  "order": 29,
+  "order": 37,
   "delivery": 3,
   "slug": "imagenes-contenedores-y-registros",
   "title": "Imágenes, contenedores y registros",
@@ -9,7 +9,7 @@
   "status": "available",
   "estimatedHours": 3,
   "prerequisites": [
-    "Q05"
+    "AUTH02"
   ],
   "lessonIds": [
     "D00-L01",
